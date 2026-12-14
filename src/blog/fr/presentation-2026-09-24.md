@@ -14,7 +14,7 @@ On a préféré une autre voie : entraîner nous-mêmes un modèle, en partant d
 
 ## Le pari : petit, mais spécialisé
 
-On n'a pas les moyens de rivaliser avec les géants du secteur sur un modèle généraliste de plusieurs centaines de milliards de paramètres. Notre modèle de base compte **336 millions de paramètres** volontairement compact, pensé pour tourner sur votre propre matériel plutôt que sur des fermes de serveurs.
+On n'a pas les moyens de rivaliser avec les géants du secteur sur un modèle généraliste de plusieurs centaines de milliards de paramètres. Notre modèle de base compte **320 millions de paramètres** volontairement compact, pensé pour tourner sur votre propre matériel plutôt que sur des fermes de serveurs.
 
 Mais un petit modèle généraliste a ses limites. Notre solution : plutôt qu'un seul modèle qui essaie de tout faire moyennement bien, on construit un **système de modèles spécialistes**. Chacun sera entraîné pour exceller sur une tâche précise correction de texte, classification, génération de commandes structurées, etc. Un modèle central, notre chatbot, saura reconnaître quand une demande sort de son champ de compétence et ira automatiquement chercher le bon spécialiste pour y répondre. Un peu comme une équipe où chacun a son domaine d'expertise.
 

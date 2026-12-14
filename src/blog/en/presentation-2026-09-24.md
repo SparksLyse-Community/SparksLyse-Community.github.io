@@ -14,7 +14,7 @@ We preferred another route: to train a model ourselves, starting from a blank pa
 
 ## The bet: small, but specialized
 
-We do not have the means to compete with the giants of the sector on a general model of several hundred billion parameters. Our basic model has **336 million parameters** deliberately compact, designed to run on your own hardware rather than on server farms.
+We do not have the means to compete with the giants of the sector on a general model of several hundred billion parameters. Our basic model has **320 million parameters** deliberately compact, designed to run on your own hardware rather than on server farms.
 
 But a small general model has its limits. Our solution: rather than a single model that tries to do everything moderately well, we build a **system of specialist models**. Everyone will be trained to excel on a specific task: text correction, classification, generation of structured commands, etc. A central model, our chatbot, will recognize when a request goes beyond its scope of expertise and will automatically find the right specialist to respond. A bit like a team where everyone has their own area of ​​expertise.
 
