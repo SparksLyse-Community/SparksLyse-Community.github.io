@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 272" width="256" height="272" role="img" aria-label="Sparkslyse" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+<!--Silhouette : 4 lobes cardinaux + 4 lobes diagonaux-->
+    <g id="p">
+      <rect width="35" height="170" y="-85" x="-17" rx="20" ry="30" />
+      <rect width="35" height="170" y="-85" x="-17" rx="20" ry="30" transform="rotate(90)" />
+      <rect width="35" height="140" y="-68" x="-17" rx="50" ry="30" transform="rotate(45)" />
+      <rect width="35" height="140" y="-68" x="-17" rx="50" ry="30" transform="rotate(-45)" />
+      <!-- <ellipse rx="35" ry="95"/>
+      <ellipse rx="35" ry="95" transform="rotate(90)"/>
+      <ellipse rx="25" ry="80" transform="rotate(45)"/>
+      <ellipse rx="25" ry="80" transform="rotate(-45)"/> -->
+    </g>
+<!--Rayons lumineux-->
+    <g id="r">
+      <rect width="10" height="150" y="-75" x="-5" rx="20" ry="20" />
+      <rect width="10" height="150" y="-75" x="-5" rx="20" ry="20" transform="rotate(90)" />
+      <rect width="10" height="120" y="-59" x="-5" rx="20" ry="20" transform="rotate(45)" />
+      <rect width="10" height="120" y="-59" x="-5" rx="20" ry="20" transform="rotate(-45)" />
+    </g>
+    <filter id="b1" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+    <filter id="b5" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="b4" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4"/>
+    </filter>
+    <filter id="b2" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="b22" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <radialGradient id="edge" cx="0" cy="0" r="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17628A"/>
+      <stop offset=".45" stop-color="#135275"/>
+      <stop offset="1" stop-color="#00121F"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffc57a"/>
+      <stop offset=".55" stop-color="#ff9f3a"/>
+      <stop offset="1" stop-color="#ff9f3a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="core" cx="0" cy="0" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".45" stop-color="#fff2de"/>
+      <stop offset="1" stop-color="#ffd9a3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(128 136)">
+<!--Contour bleu sombre-->
+    <use xlink:href="#p" fill="url(#edge)" filter="url(#b1)"/>
+<!--Halo bleu clair-->
+    <use xlink:href="#p" transform="scale(.82)" fill="#38a8dc" opacity=".85" filter="url(#b5)"/>
+<!--Lueur orange-->
+    <use xlink:href="#r" transform="scale(.96)" fill="url(#glow)" filter="url(#b4)"/>
+<!--Rayons crème-->
+    <g fill="#FFB340" filter="url(#b22)" opacity="0.6">
+      <rect width="20" height="100" y="-45" x="-10" rx="20" ry="20" />
+      <rect width="20" height="100" y="-45" x="-10" rx="20" ry="20" transform="rotate(90)" />
+      <rect width="20" height="90" y="-39" x="-10" rx="20" ry="20" transform="rotate(45)" />
+      <rect width="20" height="90" y="-39" x="-10" rx="20" ry="20" transform="rotate(-45)" />
+    </g>
+    <use xlink:href="#r" transform="scale(.70)" fill="#ffe6c2" opacity="1" filter="url(#b2)"/>
+<!--Cœur blanc-->
+    <circle r="10" fill="url(#core)"/>
+  </g>
+<!--Petites étincelles-->
+  <g fill="#fff" opacity=".7">
+    <circle cx="118" cy="75" r="1.5"/>
+    <circle cx="95" cy="95" r="2"/>
+    <circle cx="140" cy="102" r="1.6"/>
+    <circle cx="84" cy="175" r="2"/>
+    <circle cx="165" cy="158" r="1.4"/>
+    <circle cx="194" cy="145" r="2"/>
+  </g>
+</svg>

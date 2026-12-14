@@ -1,0 +1,305 @@
+@import '@fontsource-variable/host-grotesk/wght.css';
+@import '@kotbo/ui/styles.css';
+
+/*
+ * Deux ambiances posées sur les jetons Kotbo UI :
+ * - jour (crème, encre bleu nuit, bleu du logo) pour lire, par défaut ;
+ * - nuit (.night, bleu profond) là où la lumière du logo doit se voir : accueil, démos, pied de page.
+ * :root est répété pour passer devant les sélecteurs de thème de tokens.css, et les alias
+ * --color-* sont redéfinis dans .night car tokens.css les résout sur :root.
+ */
+:root:root:root {
+  --font-body: 'Host Grotesk Variable', 'Host Grotesk', sans-serif;
+  --font-headline: 'Host Grotesk Variable', 'Host Grotesk', sans-serif;
+  --cream: #fbf9f4;
+  --night: #070e1a;
+  --spark: #ffb06a;
+  --spark-ink: #b4570c;
+  --sky: #5cb8ea;
+  --background: var(--cream);
+  --surface: var(--cream);
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f6f3ec;
+  --surface-container: #eeeae1;
+  --surface-container-high: #e4dfd4;
+  --on-background: #10203a;
+  --on-surface: #10203a;
+  --on-surface-variant: #4a5a72;
+  --outline: #9aa6b6;
+  --outline-variant: rgba(16, 32, 58, 0.1);
+  --surface-hover: rgba(16, 32, 58, 0.04);
+  --primary-color: #106695;
+  --on-primary-color: #ffffff;
+  --field-border-color: rgba(16, 32, 58, 0.22);
+  --glass-quiet-edge: rgba(255, 255, 255, 0.7) rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.15);
+  --glass-quiet-outer: rgba(16, 32, 58, 0.07);
+  --glass-quiet-shadow: 0 1px 2px rgba(16, 32, 58, 0.04), 0 6px 16px -6px rgba(16, 32, 58, 0.08);
+  color-scheme: light;
+}
+
+.night {
+  --background: var(--night);
+  --surface: var(--night);
+  --surface-container-lowest: #101b2c;
+  --surface-container-low: #0c1626;
+  --surface-container: #15223a;
+  --surface-container-high: #1c2b45;
+  --on-background: #e8eef6;
+  --on-surface: #e8eef6;
+  --on-surface-variant: #9fb0c6;
+  --outline: #43526a;
+  --outline-variant: rgba(255, 255, 255, 0.09);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --primary-color: #ffc38f;
+  --on-primary-color: #2a1404;
+  --field-border-color: rgba(255, 255, 255, 0.16);
+  --glass-quiet-edge: rgba(255, 255, 255, 0.06);
+  --glass-quiet-outer: rgba(0, 0, 0, 0.4);
+  --glass-quiet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 30px -12px rgba(0, 0, 0, 0.6);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-primary: var(--primary-color);
+  --color-on-primary: var(--on-primary-color);
+  --color-outline-variant: var(--outline-variant);
+  background: var(--night);
+  color: var(--on-background);
+  color-scheme: dark;
+}
+
+/* Grain : bruit SVG posé sur les sections nuit, sans fichier ni interaction. */
+:where(.night) {
+  position: relative;
+}
+
+.night::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--on-background);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-headline);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+p,
+h1,
+h2,
+h3,
+li,
+dd {
+  overflow-wrap: break-word;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button {
+  font: inherit;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+}
+
+/* Conteneur des pages : une seule largeur de lecture et une largeur large. */
+.wrap {
+  width: min(100% - 3rem, 76rem);
+  margin-inline: auto;
+}
+
+.wrap-narrow {
+  width: min(100% - 2.5rem, 46rem);
+  margin-inline: auto;
+}
+
+.page-head {
+  padding-block: 8rem 2.5rem;
+}
+
+.page-head h1,
+.h-xl {
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.page-head h1 {
+  max-width: 18ch;
+}
+
+.lede {
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  color: var(--on-surface-variant);
+  max-width: 38rem;
+}
+
+.page-head p {
+  margin-top: 1rem;
+  max-width: 60ch;
+  color: var(--on-surface-variant);
+  font-size: 1.0625rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+}
+
+/* Les boutons Kotbo font 36 px de haut : on vise 44 px pour le tactile. */
+.btn {
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.muted {
+  color: var(--on-surface-variant);
+}
+
+.small {
+  font-size: 0.875rem;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pages de texte long : légal, articles. */
+.prose {
+  padding-block: 8rem 6rem;
+  line-height: 1.7;
+}
+
+.prose h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.prose h2 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin: 2.75rem 0 0.75rem;
+}
+
+.prose h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  margin: 1.75rem 0 0.5rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose dl {
+  margin: 0 0 1rem;
+}
+
+.prose li + li {
+  margin-top: 0.35rem;
+}
+
+.prose dt {
+  font-weight: 700;
+}
+
+.prose a {
+  color: var(--primary-color);
+}
+
+.prose dd {
+  margin: 0 0 0.75rem;
+  color: var(--on-surface-variant);
+}
+
+.prose .lead {
+  font-size: 1.125rem;
+  color: var(--on-surface-variant);
+  max-width: 42rem;
+}
+
+.prose .eyebrow {
+  margin-bottom: 0.75rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Apparitions au défilement (action reveal), seulement sans « réduire les animations ». */
+.rv {
+  transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rv.hidden-start {
+  opacity: 0;
+  transform: translateY(18px);
+}
