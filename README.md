@@ -1,62 +1,54 @@
 # Site web de SparksLyse
 
-Site vitrine et prototype de chat pour SparksLyse, un projet autour de l'intelligence artificielle et de l'open source. Le dépôt contient principalement un export statique réalisé avec Framer, complété par quelques scripts JavaScript et un serveur Node.js minimal pour le développement local.
+Site de SparksLyse, une IA française open source : le chat, le suivi de l'entraînement en direct, l'équipe, le blog et les pages légales. Le site est statique, construit avec [SvelteKit](https://svelte.dev/docs/kit) et l'interface [Kotbo UI](https://kotbo.fr) ([`@kotbo/ui`](https://github.com/Kotbo-Bot/kotbo-ui)), puis publié sur GitHub Pages.
 
 ## Prérequis
 
-- Node.js 18 ou une version plus récente recommandée
-- pnpm
+- Node.js 22.12 ou plus récent
+- pnpm 10
 
-## Installation et démarrage
-
-Installez les dépendances du projet, puis lancez le serveur local :
+## Démarrer
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev        # http://localhost:5173/fr/
 ```
 
-Le site sera ensuite accessible à l'adresse [http://localhost:4321](http://localhost:4321).
-
-## Pages principales
-
-| URL | Fichier | Description |
-| --- | --- | --- |
-| `/` | [`src/pages/index.astro`](src/pages/index.astro) | Page d'accueil SparksLyse |
-| `/chat` | [`src/pages/chat.astro`](src/pages/chat.astro) | Interface de chat de démonstration |
-| `/train` | [`src/pages/train.astro`](src/pages/train.astro) | Page secondaire exportée |
-| `/404` | [`src/pages/404.astro`](src/pages/404.astro) | Page affichée lorsqu'une ressource est introuvable |
-
-## Structure du projet
-
-```text
-.
-├── index.html                 # Page d'accueil exportée depuis Framer
-├── chat.html                  # Interface du chat de démonstration
-├── serve.js                   # Serveur HTTP local Node.js
-├── package.json               # Scripts npm
-├── assets/                    # Images, polices, vidéos et ressources Framer
-├── scripts/
-│   ├── modules/chat.js        # Configuration et logique du chat
-│   └── vendor/                # Modules JavaScript générés ou externes
-├── styles/                    # Feuilles de style du site et du chat
-├── subpages/                  # Pages secondaires et page 404
-└── data/                      # Données statiques du projet
-```
-
-## Scripts npm
-
-Le projet expose actuellement les scripts suivants :
+## Scripts
 
 ```bash
-npm run serve  # démarre le serveur local
-npm test       # vérification minimale, aucun test automatisé configuré
+pnpm dev        # serveur de développement
+pnpm check      # vérification des types et des composants Svelte
+pnpm test       # tests du chat (calculatrice, rendu du texte) et des données d'entraînement
+pnpm build      # site statique dans dist/, puis images Open Graph
+pnpm preview    # sert dist/ en local
 ```
 
-Il n'y a pas encore de scripts `dev`, `build`, `preview`, `lint` ou `format`. Le projet n'utilise pas actuellement SolidJS, Vite ou TypeScript : il s'agit d'un site statique exporté, servi directement par Node.js.
+Chaque push sur `main` lance `.github/workflows/deploy.yml` : installation, tests, build, puis publication de `dist/` sur GitHub Pages.
 
-## Vérification avant contribution
+## Pages
 
-1. Lancez `npm run serve`.
-2. Ouvrez la page d'accueil et `/chat.html` dans un navigateur.
-3. Vérifiez les liens, les ressources et le comportement responsive.
+Toutes les pages existent en français (`/fr/…`) et en anglais (`/en/…`). La racine `/` redirige vers `/fr/`.
+
+| URL | Fichier | Contenu |
+| --- | --- | --- |
+| `/fr/` | `src/routes/[lang=lang]/+page.svelte` | Accueil : chat, courbe d'entraînement, démos, projet, équipe, soutien |
+| `/fr/chat/` | `src/routes/[lang=lang]/chat/` | Chat seul (accepte `?q=` pour envoyer une question) |
+| `/fr/train/` | `src/routes/[lang=lang]/train/` | Tableau de bord de l'entraînement |
+| `/fr/blog/` | `src/routes/[lang=lang]/blog/` | Articles, écrits en Markdown dans `src/blog/<langue>/` |
+| `/fr/equipe/`, `/fr/contributors/`, `/fr/partenaires/` | `src/routes/[lang=lang]/…` | Équipe, contributeurs GitHub, partenaires |
+| Pages légales | `src/routes/[lang=lang]/{mentions-legales,cgu,politique-*}/` | Mentions, CGU, confidentialité, cookies |
+
+## Où modifier quoi
+
+- **Textes** : `src/lib/translations/fr.json` et `en.json` (mêmes clés dans les deux fichiers).
+- **Équipe** : `src/lib/team.ts`.
+- **Chat** : appel à l'API et streaming dans `src/lib/chat/api.ts`, outils exécutés dans le navigateur dans `src/lib/chat/tools.ts` (leurs noms doivent rester ceux vus pendant le SFT).
+- **Entraînement** : lecture de `status.json` dans `src/lib/training.ts`.
+- **Couleurs** : jetons Kotbo UI surchargés dans `src/app.css` (ambiance jour par défaut, `.night` pour les sections sombres).
+
+## Avant de proposer une modification
+
+1. `pnpm check` et `pnpm test` passent.
+2. `pnpm build` termine sans erreur (le prérendu échoue si un lien interne mène à une page absente).
+3. La page modifiée est vérifiée sur mobile et sur grand écran.
