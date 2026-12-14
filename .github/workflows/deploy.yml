@@ -3,7 +3,7 @@ name: Publish to Pages
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: 
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,19 +13,25 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [22.x]
-
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install, build, and upload your site
-        uses: withastro/action@v6
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
         with:
-          package-manager: pnpm@latest
-          build-cmd: pnpm run build
+          node-version: 22.x
+          cache: pnpm
+
+      - name: Install, test and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   deploy:
     needs: build
