@@ -11,9 +11,7 @@
   let { lang, intro, started = $bindable(false) }: { lang: Lang; intro?: Snippet; started?: boolean } = $props();
   const t = $derived(useTranslations(lang));
 
-  /** Nombre max d'allers-retours outil → modèle pour une même question. */
   const MAX_TOOL_ROUNDS = 3;
-  /** Le contexte du modèle est court : on tronque ce qu'on lui renvoie. */
   const MAX_RESULT_FOR_MODEL = 400;
   const MAX_RESULT_DISPLAY = 4000;
 
@@ -47,7 +45,6 @@
     { label: t('hero.try4'), prompt: t('index.heroExamples.prompt4') },
   ]);
 
-  /** Ajoute un élément et renvoie sa version réactive, pour pouvoir la modifier pendant le streaming. */
   type Note = Extract<Item, { kind: 'user' | 'system' | 'error' }>;
 
   function add<T extends Item = Note>(item: Omit<T, 'id'>): T {
@@ -55,7 +52,6 @@
     return items[items.length - 1] as T;
   }
 
-  /** Suit la fin de la conversation tant que l'utilisateur ne remonte pas lire plus haut. */
   async function follow(update: () => void) {
     const atEnd = end ? end.getBoundingClientRect().top < innerHeight + 80 : true;
     update();
@@ -79,7 +75,6 @@
   const previewOf = (args: unknown) =>
     truncate((args && typeof args === 'object' ? Object.values(args) : [args]).map((v) => stringify(v)).join(', '), 48);
 
-  /** Exécute un appel d'outil, met à jour sa carte et renvoie le contenu du message `tool`. */
   async function executeToolCall(call: ToolCall): Promise<string> {
     const card = add<Extract<Item, { kind: 'tool' }>>({
       kind: 'tool',
@@ -113,7 +108,6 @@
     }
   }
 
-  /** Boucle de conversation : modèle → outils → modèle. */
   async function runConversation() {
     for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
       const bubble = add<Extract<Item, { kind: 'assistant' }>>({ kind: 'assistant', text: '', pending: true });
@@ -146,7 +140,6 @@
         return;
       }
 
-      // Le modèle demande des outils : on garde le texte éventuel, sinon on retire la bulle vide.
       if (!result.content.trim()) items.splice(items.indexOf(bubble), 1);
       conversation.push({ role: 'assistant', content: result.content || null, tool_calls: result.toolCalls });
 
@@ -191,7 +184,6 @@
     send(draft);
   }
 
-  // Hauteur du champ qui suit le texte, jusqu'à 10 lignes environ.
   $effect(() => {
     draft;
     if (!input) return;
@@ -200,7 +192,6 @@
   });
 
   onMount(() => {
-    // Lien partagé : /fr/chat/?q=… envoie directement la question.
     const query = new URLSearchParams(location.search).get('q');
     if (query) {
       replaceState(location.pathname, {});
@@ -220,7 +211,6 @@
         {:else if item.kind === 'assistant'}
           <div class="msg assistant" class:pending={item.pending}>
             <img src="/sparkslyse-mark.svg" alt="SparksLyse" width="36" height="36" />
-            <!-- renderText échappe le HTML avant de produire <strong> et <br>. -->
             <p>{@html renderText(item.text)}</p>
           </div>
         {:else if item.kind === 'tool'}
@@ -334,7 +324,6 @@
     scroll-margin-bottom: 10rem;
   }
 
-  /* Pendant la conversation, le champ reste en bas de l'écran sans sortir de la section. */
   .started .dock {
     position: sticky;
     bottom: 0;

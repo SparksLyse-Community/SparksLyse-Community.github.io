@@ -1,4 +1,3 @@
-<!-- Carte d'appel d'outil, partagée par le chat et les démos de l'accueil. -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
 

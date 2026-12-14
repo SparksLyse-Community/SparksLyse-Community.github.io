@@ -8,7 +8,6 @@
 
 <Seo lang={data.lang} title={t('confidentiality.title')} description={t('confidentiality.desc')} />
 
-<!-- Texte juridique repris tel quel de l'ancien site, dans une seule langue. -->
 <article class="wrap-narrow prose">
       <p class="eyebrow">Personal data</p>
       <h1>Privacy Policy</h1>

@@ -5,7 +5,6 @@
   const { data } = $props();
   const t = $derived(useTranslations(data.lang));
 
-  // Texte juridique repris tel quel de l'ancien site.
   const content = {
     fr: {
       eyebrow: "INFORMATIONS JURIDIQUES",
@@ -20,7 +19,7 @@
         ["Organisation", "Sparkslyse Community"],
         ["Responsable", "Tonyx"],
         ["Directeur de la publication", "Tonyx"],
-        ["Adresse e-mail", "sparkslyse@marvideo.fr"],
+        ["Adresse e-mail", "contact@sparkslyse.tech"],
         ["Statut", "Communauté indépendante non constituée en association ou en société"],
       ],
   
@@ -108,7 +107,7 @@
         ["Organization", "Sparkslyse Community"],
         ["Project Lead", "Tonyx"],
         ["Publication Director", "Tonyx"],
-        ["Email Address", "sparkslyse@marvideo.fr"],
+        ["Email Address", "contact@sparkslyse.tech"],
         ["Status", "Independent community not incorporated as an association or company"],
       ],
   
@@ -229,7 +228,7 @@
   <p>{c.personalDataText3}</p>
   <p>{c.personalDataText4}</p>
   <p>{c.contactPrivacy}</p>
-  <p><a href="mailto:sparkslyse@marvideo.fr">sparkslyse@marvideo.fr</a></p>
+  <p><a href="mailto:contact@sparkslyse.tech">contact@sparkslyse.tech</a></p>
 
   <h2>07. {c.cookies}</h2>
   <p>{c.cookiesText}</p>
@@ -250,5 +249,5 @@
   <h2>10. {c.applicableLaw}</h2>
   <p>{c.applicableLawText}</p>
 
-  <p class="muted small">{c.lastUpdate} : {c.updateDate} · <a href="mailto:sparkslyse@marvideo.fr">{c.email}</a></p>
+  <p class="muted small">{c.lastUpdate} : {c.updateDate} · <a href="mailto:contact@sparkslyse.tech">{c.email}</a></p>
 </article>

@@ -55,11 +55,9 @@
     history.map((d) => toDate(d.timestamp).toLocaleString(lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })),
   );
   const losses = $derived(history.map((d) => Number(d.loss) || 0));
-  // @kotbo/ui arrondit moyenne mobile et moyenne à 0,1 : on passe la perte ×1000 (format la rend à l'échelle) pour garder une courbe lisse.
   const LOSS_SCALE = 1000;
   const speeds = $derived(history.map((d) => (known(d.tps) ? Number(d.tps) : null)));
 
-  // canForecast: false — la projection linéaire de la carte n'a pas de sens pour une perte d'entraînement.
   const metrics = $derived.by<AnalyticsCardMetric[]>(() => {
     const list: AnalyticsCardMetric[] = [
       {

@@ -25,7 +25,6 @@
     { title: t('road.s3'), text: t('road.s3Text') },
     { title: t('road.s4'), text: t('road.s4Text') },
   ]);
-  // L'étape mise en avant vient de la dernière phase publiée par le serveur, pas d'un texte figé.
   const latest = $derived(training.history.at(-1));
   const current = $derived(latest ? roadStep(latest.type) : null);
   const finished = $derived(latest ? completionRatio(latest.completion) === 1 : false);
@@ -42,7 +41,6 @@
 <Hero lang={data.lang} />
 <Demos lang={data.lang} />
 
-<!-- Passage de la nuit au jour. -->
 <div class="dawn" aria-hidden="true"></div>
 
 <section class="facts wrap" id="projet" aria-labelledby="facts-title">
@@ -110,7 +108,6 @@
       <h2 class="h-xl" id="support-title">{t('support.title')}</h2>
       <p class="muted">{t('index.supportSubText')}</p>
       <div class="goal">
-        <!-- La jauge se remplit quand elle arrive à l'écran ; la valeur est aussi écrite en texte. -->
         <div class="meter" use:reveal aria-hidden="true">
           <span></span>
         </div>
@@ -149,7 +146,6 @@
 <style>
   .dawn {
     height: 50vh;
-    /* Interpolation oklab et arrêts intermédiaires : évite le palier gris et les bandes visibles. */
     background: linear-gradient(
       in oklab,
       var(--night) 0%,
@@ -228,7 +224,6 @@
     list-style: none;
   }
 
-  /* Le fil de la feuille de route : allumé jusqu'à l'étape en cours, éteint ensuite. */
   .road ol::before {
     content: '';
     position: absolute;
@@ -363,7 +358,6 @@
     transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
   }
 
-  /* reveal() pose .hidden-start tant que la jauge n'est pas visible : elle part de zéro. */
   .meter:global(.hidden-start) span {
     transform: scaleX(0);
   }

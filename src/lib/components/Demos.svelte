@@ -1,7 +1,3 @@
-<!--
-  Démos des outils du chat. Sur grand écran, la section est épinglée et le défilement vertical
-  fait avancer les exemples à l'horizontale ; chaque réponse s'écrit quand sa carte arrive.
--->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { useTranslations, type Lang } from '#lib/i18n.ts';
@@ -82,7 +78,6 @@
           {/if}
           <div class="msg ai">
             <img src="/sparkslyse-mark.svg" alt="" width="36" height="36" />
-            <!-- Texte complet pour les lecteurs d'écran, version tapée pour l'œil. -->
             <p class="sr-only">{demo.a}</p>
             <p aria-hidden="true" class:caret={typing === i}>{shown[i]}</p>
           </div>
@@ -205,7 +200,6 @@
     }
   }
 
-  /* Petit écran ou animations réduites : les exemples s'empilent, sans épinglage. */
   @media (max-width: 48rem) {
     .demos {
       height: auto;

@@ -1,4 +1,3 @@
-<!-- Une phrase de position, épinglée pendant le défilement : les mots s'allument un à un. -->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { useTranslations, type Lang } from '#lib/i18n.ts';
@@ -7,7 +6,6 @@
   const { lang }: { lang: Lang } = $props();
   const t = $derived(useTranslations(lang));
 
-  // Les morceaux surlignés sont les deux promesses vérifiables du projet.
   const words = $derived(
     (['a', 'b', 'c', 'd', 'e'] as const).flatMap((k, i) =>
       t(`manifest.${k}`)

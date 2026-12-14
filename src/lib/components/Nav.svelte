@@ -18,7 +18,6 @@
   ]);
   const current = (href: string) => page.url.pathname.startsWith(href);
 
-  /** Couleur de la barre selon ce qui défile dessous : sections .night ou pages crème. */
   function update() {
     scrolled = scrollY > 24;
     const under = document.elementsFromPoint(innerWidth / 2, 40).find((el) => !bar.contains(el));
@@ -80,7 +79,6 @@
     transition: background-color 0.3s, box-shadow 0.3s, width 0.4s;
   }
 
-  /* Une fois la page défilée : barre compacte, le seul élément en verre dépoli du site. */
   .scrolled .bar {
     width: min(100% - 2rem, 60rem);
     background: rgba(251, 249, 244, 0.86);

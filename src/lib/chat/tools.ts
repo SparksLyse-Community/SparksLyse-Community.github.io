@@ -1,10 +1,6 @@
-// Outils exécutés dans le navigateur quand le modèle les demande.
-// ⚠ Les noms et paramètres doivent correspondre à ceux vus pendant le SFT (tool_data.py).
-
 export type UiLang = 'fr' | 'en';
 
 export interface ToolDef {
-  /** Schéma OpenAI envoyé au modèle (descriptions COURTES : fenêtre de 512 tokens). */
   schema: {
     type: 'function';
     function: { name: string; description: string; parameters: Record<string, unknown> };

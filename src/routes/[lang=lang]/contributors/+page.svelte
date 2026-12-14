@@ -24,7 +24,6 @@
   const CACHE_HOURS = 6;
   const CACHE_MS = CACHE_HOURS * 60 * 60 * 1000;
 
-  // Membres sans commits visibles sur GitHub, ajoutés à la main.
   const manual: Contributor[] = [
     { login: 'Juste1dev', displayName: 'Tonyx', avatarUrl: 'https://avatars.githubusercontent.com/u/257786487?v=4', profileUrl: 'https://github.com/Juste1dev', contributions: 0, repositories: 0 },
     { login: 'mianie-patooti', displayName: 'Mianie Patooti', avatarUrl: 'https://cdn.discordapp.com/avatars/1079422776068280473/5d0cc34ff3641588f3ca78bd832ff84b.webp?size=128', profileUrl: null, contributions: 0, repositories: 0, role: 'Artiste du projet' },
@@ -66,7 +65,6 @@
     const totals = new Map<string, Contributor>();
     let next = 0;
 
-    // 4 dépôts lus en parallèle au plus, pour ménager la limite de l'API.
     async function worker() {
       while (next < repos.length) {
         const repo = repos[next++];
@@ -118,7 +116,6 @@
       try {
         localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
       } catch {
-        // Stockage indisponible (navigation privée) : la liste s'affiche quand même.
       }
       show(fresh, false);
       message = '';

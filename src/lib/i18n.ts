@@ -19,5 +19,4 @@ export function useTranslations(lang: Lang) {
   };
 }
 
-/** Chemin localisé avec la barre finale que produit le build statique : path('chat', 'fr') → /fr/chat/ */
 export const path = (lang: Lang, page = '') => `/${lang}/${page ? `${page.replace(/^\/|\/$/g, '')}/` : ''}`;

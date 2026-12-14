@@ -24,7 +24,6 @@ export interface ChatResult {
   finishReason: string | null;
 }
 
-/** Appel SSE (ou JSON si le serveur ne streame pas), avec reconstitution des tool_calls. */
 export async function streamChatAPI(
   messages: Message[],
   onText: (text: string) => void,
@@ -40,8 +39,6 @@ export async function streamChatAPI(
 
   let content = '';
   let finishReason: string | null = null;
-  // Les tool_calls arrivent par index (en un seul morceau avec serve_openai_server.py,
-  // mais on gère aussi le format OpenAI incrémental via Open WebUI).
   const calls = new Map<number, ToolCall>();
 
   const handleData = (data: string): void => {
@@ -91,7 +88,6 @@ export async function streamChatAPI(
   };
 
   if ((response.headers.get('content-type') ?? '').includes('application/json')) {
-    // chat.php a répondu sans streaming : une seule réponse JSON complète.
     handleData(await response.text());
   } else {
     if (!response.body) throw new Error('The browser does not support ReadableStream.');
@@ -137,7 +133,6 @@ export function stringify(value: unknown, pretty = false): string {
 
 export const truncate = (value: string, max: number) => (value.length > max ? `${value.slice(0, max)}…` : value);
 
-/** Échappe le HTML puis rend **gras** et les retours à la ligne. */
 export function renderText(value: string): string {
   return value
     .replaceAll('&', '&amp;')

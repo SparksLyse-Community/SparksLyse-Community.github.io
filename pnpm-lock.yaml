@@ -8,12 +8,15 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/sn-pro':
-        specifier: ^5.3.0
+      '@fontsource-variable/host-grotesk':
+        specifier: ^5.3.1
         version: 5.3.1
       '@kotbo/ui':
         specifier: ^0.1.6
-        version: 0.1.6(svelte@5.61.0)
+        version: 0.1.6(chart.js@4.6.3)(svelte@5.61.0)
+      chart.js:
+        specifier: ^4.6.3
+        version: 4.6.3
       marked:
         specifier: ^18.4.1
         version: 18.4.1
@@ -207,11 +210,11 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@fontsource-variable/host-grotesk@5.3.1':
+    resolution: {integrity: sha512-tIMo3xWZ8VIZTXdnD7RGBTb4AuiyGOeoyaMLAbPu1bH1hM4mH9HZTHRv3rvg6HsJ3TTHTpKqdKafV+tmN74GAg==}
+
   '@fontsource/roboto@5.3.0':
     resolution: {integrity: sha512-BapRJOWYP+LZ21zp+wBQjfpPYKRoxc4LspJ/RLuI+HSMBD5u/X4O+ESDrSvEqDSy0rAl7GwBJ+09mdc16cVQ1Q==}
-
-  '@fontsource/sn-pro@5.3.1':
-    resolution: {integrity: sha512-0wJoNfpD6gjguu/OASa72uGWrQlpQza7pwb1Rf/eJ8xWxE6vXigfYIVpWYj+f2kVFwL6EBbLDb7uKPzrq8KSmw==}
 
   '@getpapillon/papicons@0.2.4':
     resolution: {integrity: sha512-eyFFAeRy52Og+hNi09hFeLnxB5SNni06d6UZUzDHMnt+CHUH33cuiPImaiLUIwyDFBu6twpDe03kuM0p910xgQ==}
@@ -249,6 +252,9 @@ packages:
     peerDependenciesMeta:
       chart.js:
         optional: true
+
+  '@kurkle/color@0.6.6':
+    resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -500,6 +506,10 @@ packages:
 
   camelize@1.0.1:
     resolution: {integrity: sha512-dU+Tx2fsypxTgtLoE36npi3UqcjSSMNYfkqgmoEhtZrraP5VWq0K7FkWVTYa8eMPtnU/G2txVsfdCJTn9uzpuQ==}
+
+  chart.js@4.6.3:
+    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+    engines: {pnpm: '>=12'}
 
   chokidar@4.0.3:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
@@ -936,9 +946,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/roboto@5.3.0': {}
+  '@fontsource-variable/host-grotesk@5.3.1': {}
 
-  '@fontsource/sn-pro@5.3.1': {}
+  '@fontsource/roboto@5.3.0': {}
 
   '@getpapillon/papicons@0.2.4(react@19.3.1)':
     dependencies:
@@ -963,15 +973,19 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kotbo/ui@0.1.6(svelte@5.61.0)':
+  '@kotbo/ui@0.1.6(chart.js@4.6.3)(svelte@5.61.0)':
     dependencies:
       '@getpapillon/papicons': 0.2.4(react@19.3.1)
       lucide-svelte: 1.0.1(svelte@5.61.0)
       react: 19.3.1
       svelte: 5.61.0
+    optionalDependencies:
+      chart.js: 4.6.3
     transitivePeerDependencies:
       - react-native
       - react-native-svg
+
+  '@kurkle/color@0.6.6': {}
 
   '@oxc-project/types@0.161.0': {}
 
@@ -1137,6 +1151,10 @@ snapshots:
   base64-js@0.0.8: {}
 
   camelize@1.0.1: {}
+
+  chart.js@4.6.3:
+    dependencies:
+      '@kurkle/color': 0.6.6
 
   chokidar@4.0.3:
     dependencies:

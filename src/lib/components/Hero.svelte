@@ -1,7 +1,3 @@
-<!--
-  Premier écran : le chat, posé sur la vraie courbe de perte de l'entraînement.
-  L'étincelle du logo se place au bout de la courbe : c'est le point où en est le modèle.
--->
 <script lang="ts">
   import { onMount } from 'svelte';
   import { useTranslations, type Lang } from '#lib/i18n.ts';
@@ -13,7 +9,6 @@
   const { lang }: { lang: Lang } = $props();
   const t = $derived(useTranslations(lang));
 
-  // Repère du tracé : x de 10 à 950, y de 40 (perte haute) à 240 (perte basse), sur 1000 × 300.
   const X0 = 10, XW = 940, Y0 = 40, YH = 200;
 
   let started = $state(false);
@@ -25,10 +20,7 @@
 
   const history = $derived(training.history);
   const raw = $derived(history.map((d) => Number(d.loss) || 0));
-  // La perte brute oscille d'un lot à l'autre : la ligne principale est la moyenne lissée.
   const smoothed = $derived(smooth(raw));
-  // Échelle calée sur la tendance, pas sur les pics bruts : sinon la descente s'écrase en ligne plate.
-  // Les pics qui débordent sont coupés par le clip-path de .curve.
   const scale = $derived.by(() => {
     const lo = Math.min(...smoothed), hi = Math.max(...smoothed);
     return (v: number, i: number) => [X0 + (i / Math.max(raw.length - 1, 1)) * XW, Y0 + (1 - (v - lo) / (hi - lo || 1)) * YH];
@@ -38,7 +30,6 @@
   const d = $derived(toPath(pts));
   const dRaw = $derived(toPath(raw.map(scale)));
 
-  // Repère SVG → pixels de la section, d'après la place réelle de la courbe (elle change sur mobile).
   $effect(() => {
     box.h;
     box.w;
@@ -83,7 +74,6 @@
             <stop offset="0" stop-color="#ffb06a" stop-opacity=".16" />
             <stop offset="1" stop-color="#ffb06a" stop-opacity="0" />
           </linearGradient>
-          <!-- Le passé s'efface, le présent brille : la ligne s'allume vers l'étincelle. -->
           <linearGradient id="hero-stroke" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stop-color="#ffb06a" stop-opacity=".25" />
             <stop offset=".6" stop-color="#ffb06a" stop-opacity=".7" />
@@ -147,7 +137,6 @@
     flex-direction: column;
   }
 
-  /* Une fois la conversation lancée, le fil peut dépasser l'écran. */
   .hero.started {
     height: auto;
     min-height: 100svh;
@@ -183,7 +172,6 @@
   }
 
   h1 {
-    /* Suit aussi la hauteur : sur un écran bas, le titre rétrécit au lieu de pousser hors de l'écran. */
     font-size: clamp(2.25rem, min(5.8vw, 8.5svh), 5.25rem);
     font-weight: 800;
     line-height: 0.98;
@@ -191,11 +179,6 @@
     max-width: 16ch;
   }
 
-  /*
-   * Titre « goutte d'eau », dans l'esprit des boutons Kotbo UI : un reflet net en haut des lettres,
-   * un dégradé du clair au plus sombre, un liseré de lumière et une ombre douce dessous.
-   * Les deux fonds sont découpés dans le texte ; le filtre donne le relief.
-   */
   .drop {
     --drop-top: #ffffff;
     --drop-mid: #e3eaf4;
@@ -217,7 +200,6 @@
     filter: drop-shadow(0 -1px 0 rgba(255, 236, 214, 0.35)) drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
   }
 
-  /* Sans découpe du fond dans le texte (vieux navigateurs), on garde des couleurs pleines lisibles. */
   @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
     .drop {
       color: var(--on-surface);
@@ -232,19 +214,16 @@
     margin-top: clamp(0.75rem, 2.5svh, 1.5rem);
   }
 
-  /* La courbe court en bandeau sur toute la largeur, en bas de l'écran. */
   .curve {
     position: absolute;
     inset: auto 0 0;
     height: 30%;
     clip-path: inset(0 100% 0 0);
     transition: opacity 0.5s;
-    /* Bords fondus : la courbe sort de la nuit au lieu d'être découpée au cutter. */
     mask-image: linear-gradient(90deg, transparent, #000 12%), linear-gradient(180deg, transparent, #000 18%);
     mask-composite: intersect;
   }
 
-  /* La courbe se dévoile de gauche à droite, comme un entraînement qui avance. */
   .curve.drawn {
     clip-path: inset(0 0 0 0);
     transition: clip-path 2.6s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.5s;
@@ -284,7 +263,6 @@
     vector-effect: non-scaling-stroke;
   }
 
-  /* Le trait du « maintenant » : de l'étincelle jusqu'au sol. */
   .now {
     position: absolute;
     z-index: 2;
@@ -343,7 +321,6 @@
     text-transform: uppercase;
   }
 
-  /* Point « en direct » : l'entraînement tourne vraiment. */
   .live {
     width: 0.375rem;
     height: 0.375rem;
@@ -463,7 +440,6 @@
     }
   }
 
-  /* Écrans bas (portable 13", paysage) : on resserre pour rester dans l'écran. */
   @media (max-height: 46rem) {
     .curve {
       height: 26%;

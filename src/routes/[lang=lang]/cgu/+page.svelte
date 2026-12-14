@@ -8,7 +8,6 @@
 
 <Seo lang={data.lang} title={t('cgu.title')} description={t('cgu.desc')} />
 
-<!-- Texte juridique repris tel quel de l'ancien site, dans une seule langue. -->
 <article class="wrap-narrow prose">
       <p class="eyebrow">Règles d'utilisation</p>
 
@@ -219,8 +218,8 @@
       </p>
       <p>
         <strong>
-          <a href="mailto:sparkslyse@marvideo.fr">
-            sparkslyse@marvideo.fr
+          <a href="mailto:contact@sparkslyse.tech">
+            contact@sparkslyse.tech
           </a>
         </strong>
       </p>

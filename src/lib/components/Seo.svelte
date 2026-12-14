@@ -6,7 +6,6 @@
 
   const SITE = 'https://sparkslyse-community.github.io';
   const pathname = $derived(page.url.pathname);
-  // Même nom que celui calculé par scripts/generate-og.mjs.
   const ogName = $derived(pathname.replace(/^\/|\/$/g, '').replaceAll('/', '-').replace(/[^a-zA-Z0-9-_]/g, '-') || 'home');
   const alternate = (other: Lang) => pathname.replace(/^\/(fr|en)\//, `/${other}/`);
 </script>

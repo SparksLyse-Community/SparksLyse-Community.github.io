@@ -1,13 +1,6 @@
 @import '@fontsource-variable/host-grotesk/wght.css';
 @import '@kotbo/ui/styles.css';
 
-/*
- * Deux ambiances posées sur les jetons Kotbo UI :
- * - jour (crème, encre bleu nuit, bleu du logo) pour lire, par défaut ;
- * - nuit (.night, bleu profond) là où la lumière du logo doit se voir : accueil, démos, pied de page.
- * :root est répété pour passer devant les sélecteurs de thème de tokens.css, et les alias
- * --color-* sont redéfinis dans .night car tokens.css les résout sur :root.
- */
 :root:root:root {
   --font-body: 'Host Grotesk Variable', 'Host Grotesk', sans-serif;
   --font-headline: 'Host Grotesk Variable', 'Host Grotesk', sans-serif;
@@ -69,7 +62,6 @@
   color-scheme: dark;
 }
 
-/* Grain : bruit SVG posé sur les sections nuit, sans fichier ni interaction. */
 :where(.night) {
   position: relative;
 }
@@ -156,7 +148,6 @@ main {
   width: 100%;
 }
 
-/* Conteneur des pages : une seule largeur de lecture et une largeur large. */
 .wrap {
   width: min(100% - 3rem, 76rem);
   margin-inline: auto;
@@ -203,7 +194,6 @@ main {
   margin-top: 1.75rem;
 }
 
-/* Les boutons Kotbo font 36 px de haut : on vise 44 px pour le tactile. */
 .btn {
   min-height: 2.75rem;
   padding-inline: 1.25rem;
@@ -222,7 +212,6 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
-/* Pages de texte long : légal, articles. */
 .prose {
   padding-block: 8rem 6rem;
   line-height: 1.7;
@@ -294,7 +283,6 @@ main {
   }
 }
 
-/* Apparitions au défilement (action reveal), seulement sans « réduire les animations ». */
 .rv {
   transition: opacity 0.7s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

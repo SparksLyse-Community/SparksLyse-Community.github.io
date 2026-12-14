@@ -14,7 +14,6 @@ export function reveal(node: HTMLElement) {
   return { destroy: () => io.disconnect() };
 }
 
-/** Progression 0 → 1 d'une section pendant qu'on la fait défiler (pour les scènes épinglées). */
 export function scrollProgress(node: HTMLElement, start = 0, span = 1) {
   const r = node.getBoundingClientRect();
   const total = r.height - innerHeight * span;

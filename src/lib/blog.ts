@@ -12,7 +12,6 @@ export interface Post {
 
 const files = import.meta.glob('/src/blog/*/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-/** Front matter limité aux champs « clé: valeur » sur une ligne, ceux des articles existants. */
 function parse(file: string, raw: string): Post {
   const [, lang, slug] = file.match(/\/src\/blog\/([^/]+)\/(.+)\.md$/)!;
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
@@ -33,5 +32,4 @@ const posts = Object.entries(files)
 
 export const postsFor = (lang: Lang) => posts.filter((p) => p.lang === lang);
 export const findPost = (lang: Lang, slug: string) => posts.find((p) => p.lang === lang && p.slug === slug);
-// Contenu écrit par l'équipe dans le dépôt : rendu tel quel en HTML.
 export const renderPost = (post: Post) => marked.parse(post.body, { async: false });

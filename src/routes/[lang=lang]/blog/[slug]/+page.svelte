@@ -15,6 +15,5 @@
     {t('blog.publishedAt')}
     <time datetime={data.post.pubDate.toISOString()}>{data.post.pubDate.toLocaleDateString(data.lang, { dateStyle: 'long' })}</time>
   </p>
-  <!-- Markdown du dépôt, écrit par l'équipe. -->
   {@html data.html}
 </article>

@@ -91,7 +91,6 @@
     margin-top: 1rem;
   }
 
-  /* Le nom en très grand, à peine plus clair que le fond : une signature, pas un texte à lire. */
   .wordmark {
     margin-top: 3rem;
     font-family: var(--font-headline);
