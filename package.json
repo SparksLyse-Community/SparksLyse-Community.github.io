@@ -1,45 +1,38 @@
 {
   "name": "sparkslyse-website",
   "type": "module",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "private": true,
   "engines": {
     "node": ">=22.12.0"
   },
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build && node scripts/generate-og.mjs",
-    "preview": "astro preview",
-    "astro": "astro",
-    "test": "echo \"No tests configured for this website.\" && exit 0"
+    "dev": "vite dev",
+    "build": "vite build && node scripts/generate-og.mjs",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --experimental-strip-types --no-warnings --test src/lib/chat/chat.test.ts"
   },
   "dependencies": {
-    "@astrojs/react": "^6.0.5",
-    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource-variable/host-grotesk": "^5.3.1",
+    "@kotbo/ui": "^0.1.6",
+    "chart.js": "^4.6.3",
+    "marked": "^18.4.1"
+  },
+  "devDependencies": {
     "@fontsource/roboto": "^5.3.0",
     "@resvg/resvg-js": "^2.6.2",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "astro": "^7.4.1",
-    "class-variance-authority": "^0.7.1",
-    "cn": "^0.3.0",
-    "framer-motion": "^13.2.0",
-    "lucide-react": "^1.45.0",
-    "radix-ui": "^1.6.7",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.2.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "satori": "^0.32.0",
-    "sharp": "^0.35.4",
-    "swiper": "^14.2.0",
-    "tailwindcss": "^4.3.3"
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.3.8"
   },
-  "allowScripts": {
-    "esbuild": true
-  },
-  "overrides": {
-    "@babel/types": "latest",
-    "@babel/traverse": "latest",
-    "@babel/core": "latest",
-    "@babel/parser": "latest"
-  }
+  "packageManager": "pnpm@10.26.2"
 }

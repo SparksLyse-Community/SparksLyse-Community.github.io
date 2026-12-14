@@ -3,7 +3,7 @@ dist/
 before/
 
 # generated types
-.astro/
+.svelte-kit/
 
 # dependencies
 node_modules/
