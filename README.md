@@ -1,6 +1,6 @@
 # Site web de SparksLyse
 
-Le site de [SparksLyse](https://sparkslyse-community.github.io/), une communauté qui entraîne son propre modèle de langage en français, de zéro. Vous y trouvez la présentation du projet, un chat pour essayer le modèle, la courbe d'entraînement et le blog.
+Le site de [SparksLyse](https://sparkslyse.tech/), une communauté qui entraîne son propre modèle de langage en français, de zéro. Vous y trouvez la présentation du projet, un chat pour essayer le modèle, la courbe d'entraînement et le blog.
 
 Le site est statique, en français et en anglais. GitHub Pages l'héberge.
 
@@ -49,6 +49,8 @@ Chaque page existe sous `/fr/` et `/en/`. La racine `/` redirige vers `/fr/`.
 | `/fr/politique-cookies` | `[...lang]/politique-cookies.astro` | Cookies |
 | `/fr/cgu` | `[...lang]/cgu.astro` | Conditions d'utilisation |
 | `/404` | `404.astro` | Page introuvable, dans la langue de l'adresse |
+
+Le site publie aussi `/sitemap.xml`, que `robots.txt` indique aux moteurs de recherche. Une nouvelle page ou un nouvel article s'y ajoute au build. L'adresse du site vient de `site` dans `astro.config.mjs` : changez-la si le domaine change.
 
 ## Structure
 

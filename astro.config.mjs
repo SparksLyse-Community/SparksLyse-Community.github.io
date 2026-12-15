@@ -4,10 +4,22 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
-export default defineConfig({
-  integrations: [react(), sitemap()],
+const site = 'https://sparkslyse.tech/';
 
-  site: 'https://sparkslyse-community.github.io/',
+export default defineConfig({
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) => page !== site,
+      i18n: {
+        defaultLocale: 'fr',
+        locales: { fr: 'fr', en: 'en' }
+      },
+      namespaces: { news: false, image: false, video: false }
+    })
+  ],
+
+  site,
 
   i18n: {
     defaultLocale: "fr",
