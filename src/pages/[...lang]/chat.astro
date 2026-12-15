@@ -1,11 +1,12 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import FadeInBlurWord from "../../components/animation/FadeInBlurWord";
+import SplitTitle from "@/components/SplitTitle.astro";
 import "../../styles/chat.css";
 import {
   languages,
   defaultLang,
   useTranslations,
+  getLocalizedPath,
   type Lang,
 } from "../../i18n/ui";
 
@@ -22,25 +23,9 @@ const t = useTranslations(lang);
 ---
 
 <Layout title={t("chat.title")} description={t("chat.desc")}>
-  <main class="chat-workspace mx-auto flex w-full max-w-300 flex-col px-6 py-12 md:px-10 md:py-16 lg:px-16">
+  <main class="chat-workspace">
     <div class="chat-intro">
-      <span
-        class="mb-5 block text-xs uppercase tracking-[0.18em] text-white/45"
-      >
-        Chatbot
-      </span>
-      <FadeInBlurWord
-        as="h1"
-        content={[
-          { text: t("chat.mainTitle") },
-          {
-            text: "SparksLyse",
-            style: { color: "rgb(133, 133, 133)" },
-          },
-        ]}
-        className="font-sans text-4xl font-normal leading-[1.1] tracking-[-0.03em] text-white sm:text-5xl justify-start"
-        client:load
-      />
+      <SplitTitle as="h1" text={t("chat.mainTitle")} muted="SparksLyse" class="t-title" />
     </div>
 
     <section class="chat-shell-integrated" aria-label={t("chat.title")}>
@@ -90,9 +75,7 @@ const t = useTranslations(lang);
                     stroke-linecap="round"
                     stroke-linejoin="round"
                   >
-                    <path d="M21 12.5V7a2 2 0 0 0-2-2H8L4 9v10a2 2 0 0 0 2 2h6"
-                    ></path>
-                    <path d="M4 9h4V5"></path>
+                    <path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.8-2.9l8.5-8.4"></path>
                   </svg>
                 </button>
 
@@ -139,7 +122,7 @@ const t = useTranslations(lang);
                 </button>
               </div>
 
-              <button class="send-btn" id="send-btn" type="submit" aria-label={lang === "fr" ? "Envoyer le message" : "Send message"} disabled>
+              <button class="send-btn" id="send-btn" type="submit" aria-label={t("chat.send")} disabled>
                 <span class="send-icon">
                   <svg
                     viewBox="0 0 24 24"
@@ -154,7 +137,7 @@ const t = useTranslations(lang);
                   </svg>
                 </span>
                 <span class="send-loading" aria-hidden="true">
-                  <div class="loading-square"></div>
+                  <span class="loading-square block"></span>
                 </span>
               </button>
             </div>
@@ -169,12 +152,8 @@ const t = useTranslations(lang);
           </button>
         </div>
         <p class="privacy-note">
-          <span class="privacy-note-content">
-            {t("chat.privacyNote")}
-          </span>
-          <a href={`${import.meta.env.BASE_URL}politique-confidentialite`}
-            >{t("chat.privacyPolicy")}</a
-          >.
+          {t("chat.privacyNote")}{" "}
+          <a href={`${import.meta.env.BASE_URL}${getLocalizedPath("politique-confidentialite", lang)}`}>{t("chat.privacyPolicy")}</a>
         </p>
       </div>
     </section>
@@ -183,162 +162,13 @@ const t = useTranslations(lang);
   </div>
 </Layout>
 
-<style is:global>
-  /* ── Affichage des appels d'outils ───────────────────────── */
-  .msg-tool {
-    width: 100%;
-  }
-
-  .tool-card {
-    width: min(100%, 36rem);
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.85rem;
-  }
-
-  .tool-card > summary {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.6rem 0.85rem;
-    cursor: pointer;
-    list-style: none;
-    user-select: none;
-  }
-
-  .tool-card > summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .tool-status {
-    flex: none;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 999px;
-    box-sizing: border-box;
-  }
-
-  .tool-card[data-status="running"] .tool-status {
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-top-color: rgba(255, 255, 255, 0.85);
-    animation: tool-spin 0.8s linear infinite;
-  }
-
-  .tool-card[data-status="done"] .tool-status {
-    background: #4ade80;
-  }
-
-  .tool-card[data-status="error"] .tool-status {
-    background: #f87171;
-  }
-
-  .tool-title {
-    flex: none;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.92);
-  }
-
-  .tool-preview {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: rgba(255, 255, 255, 0.45);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
-  }
-
-  .tool-chevron {
-    flex: none;
-    width: 1rem;
-    height: 1rem;
-    color: rgba(255, 255, 255, 0.45);
-    transition: transform 0.15s ease;
-  }
-
-  .tool-card[open] .tool-chevron {
-    transform: rotate(180deg);
-  }
-
-  .tool-body {
-    display: grid;
-    gap: 0.7rem;
-    padding: 0.2rem 0.85rem 0.85rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .tool-label {
-    display: block;
-    margin: 0.7rem 0 0.3rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.4);
-  }
-
-  .tool-body pre {
-    margin: 0;
-    max-height: 12rem;
-    overflow: auto;
-    padding: 0.6rem 0.7rem;
-    border-radius: 10px;
-    background: rgba(0, 0, 0, 0.3);
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  .tool-card[data-status="error"] .tool-result pre {
-    color: #fca5a5;
-  }
-
-  .tool-card:not([data-status="running"]) .tool-result[hidden] {
-    display: none;
-  }
-
-  /* Indicateur "le modèle réfléchit" tant qu'aucun texte n'est arrivé */
-  .msg.is-pending .msg-bubble p:empty::after {
-    content: "…";
-    display: inline-block;
-    animation: tool-pulse 1s ease-in-out infinite;
-  }
-
-  @keyframes tool-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  @keyframes tool-pulse {
-    50% {
-      opacity: 0.25;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tool-status,
-    .msg.is-pending .msg-bubble p:empty::after {
-      animation: none;
-    }
-  }
-</style>
-
 <script>
   const configEl = document.getElementById("sparkslyse-config");
   if (configEl) {
     const config = configEl.dataset;
 
-    // ── Constantes ───────────────────────────────────────────
     const API_URL = "https://marvideo.fr/lyseai-api/chat.php";
-    /** Nombre max d'allers-retours outil → modèle pour une même question. */
     const MAX_TOOL_ROUNDS = 3;
-    /** Le contexte du modèle est court : on tronque ce qu'on lui renvoie. */
     const MAX_RESULT_FOR_MODEL = 400;
     const MAX_RESULT_DISPLAY = 4000;
 
@@ -367,7 +197,6 @@ const t = useTranslations(lang);
 
     const uiLang = config.lang === "en" ? "en" : "fr";
 
-    // ── Types ────────────────────────────────────────────────
     type Role = "user" | "assistant" | "system" | "tool";
 
     interface ToolCall {
@@ -404,7 +233,6 @@ const t = useTranslations(lang);
     }
 
     interface ToolDef {
-      /** Schéma OpenAI envoyé au modèle (garde les descriptions COURTES : fenêtre de 512 tokens). */
       schema: {
         type: "function";
         function: {
@@ -424,8 +252,6 @@ const t = useTranslations(lang);
       sending: false,
     };
 
-    // ── Outils exécutés côté navigateur ──────────────────────
-    // ⚠ Les noms/paramètres doivent correspondre à ceux vus pendant le SFT (tool_data.py).
     function evaluateExpression(expression: string): number {
       const src = expression
         .replace(/×/g, "*")
@@ -590,7 +416,6 @@ const t = useTranslations(lang);
 
     const toolSchemas = Object.values(TOOLS).map((tool) => tool.schema);
 
-    // ── Utilitaires ──────────────────────────────────────────
     function getElements(): Elements {
       const messages = document.getElementById("chat-messages");
       const form = document.getElementById("composer-form");
@@ -653,7 +478,6 @@ const t = useTranslations(lang);
       return value.length > max ? `${value.slice(0, max)}…` : value;
     }
 
-    // ── Appel API (SSE) avec gestion des tool_calls ──────────
     async function streamChatAPI(
       messages: Message[],
       onText: (text: string) => void,
@@ -680,8 +504,6 @@ const t = useTranslations(lang);
 
       let content = "";
       let finishReason: string | null = null;
-      // Les tool_calls arrivent par index (en un seul morceau avec serve_openai_server.py,
-      // mais on gère aussi le format OpenAI incrémental via Open WebUI).
       const calls = new Map<number, ToolCall>();
 
       const handleData = (data: string): void => {
@@ -740,7 +562,6 @@ const t = useTranslations(lang);
       const contentType = response.headers.get("content-type") ?? "";
 
       if (contentType.includes("application/json")) {
-        // chat.php a répondu sans streaming : une seule réponse JSON complète.
         handleData(await response.text());
       } else {
         if (!response.body) {
@@ -784,7 +605,6 @@ const t = useTranslations(lang);
       return { content, toolCalls, finishReason };
     }
 
-    // ── Affichage des messages ───────────────────────────────
     function createMessageElement(message: Pick<Message, "role"> & { content: string }): HTMLDivElement {
       const { role, content } = message;
 
@@ -817,7 +637,6 @@ const t = useTranslations(lang);
       scrollToBottom();
     }
 
-    // ── Carte d'appel d'outil ────────────────────────────────
     const CHEVRON_SVG =
       '<svg class="tool-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
@@ -903,7 +722,6 @@ const t = useTranslations(lang);
       return parsed as Record<string, unknown>;
     }
 
-    /** Exécute un appel d'outil, met à jour la carte et renvoie le contenu du message `tool`. */
     async function executeToolCall(call: ToolCall): Promise<string> {
       const name = call.function.name;
       const card = createToolCard(name);
@@ -933,7 +751,6 @@ const t = useTranslations(lang);
       }
     }
 
-    // ── Boucle de conversation : modèle → outils → modèle ────
     async function runConversation(ctx: { bubble: HTMLDivElement | null }): Promise<void> {
       for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
         const bubble = createMessageElement({ role: "assistant", content: "" });
@@ -964,7 +781,6 @@ const t = useTranslations(lang);
 
         bubble.classList.remove("is-pending");
 
-        // Réponse finale en texte
         if (result.toolCalls.length === 0) {
           if (result.content.trim()) {
             paragraph.innerHTML = renderText(result.content);
@@ -975,7 +791,6 @@ const t = useTranslations(lang);
           return;
         }
 
-        // Le modèle demande des outils : on garde le texte éventuel, sinon on retire la bulle vide
         if (!result.content.trim()) bubble.remove();
         ctx.bubble = null;
 
@@ -1082,7 +897,7 @@ const t = useTranslations(lang);
     function addWelcomeMessage(): void {
       addMessage({
         role: "assistant",
-        content: config.welcomeMessage || "Hello 👋! I'm SparksLyse!",
+        content: config.welcomeMessage || "Hello, I'm SparksLyse.",
       });
     }
 
@@ -1140,14 +955,12 @@ const t = useTranslations(lang);
 
       updateSendButtonState();
 
-      // Vérifie si une question a été passée dans l'URL (?q=...)
       const urlParams = new URLSearchParams(window.location.search);
       const initialQuery = urlParams.get("q");
       if (initialQuery && elements.input) {
         elements.input.value = initialQuery;
         autoGrow();
         updateSendButtonState();
-        // Nettoyer l'URL sans recharger la page
         const cleanUrl = window.location.pathname;
         window.history.replaceState({}, "", cleanUrl);
         elements.form?.requestSubmit();

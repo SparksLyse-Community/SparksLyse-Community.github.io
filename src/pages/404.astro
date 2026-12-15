@@ -1,16 +1,30 @@
 ---
-import FadeInBlurWord from "../components/animation/FadeInBlurWord";
 import Layout from "../layouts/Layout.astro";
+import Arrow from "@/components/Arrow.astro";
+import Scene from "@/components/art/Scene.astro";
+import { listLanguages, useTranslations } from "@/i18n/ui";
 
+const t = useTranslations("fr");
 ---
 
-<Layout
-  title="SparksLyse, l'IA Open-Source"
-  description="Page Trou Noir"
->
-<main class="flex flex-col items-center justify-center text-center text-white px-4" >
-    <FadeInBlurWord as="h1" content={[ { text: "404 - This path was not found" } ]} className="text-[36px] font-bold" client:load />
-
-    <FadeInBlurWord as="p" content={[ { text: "The page is in the black hole, but you can return to the lobby" } ]} className="text-white/45 text-[16px] mt-4" client:load />
-</main>
+<Layout title={`${t("notFound.title")} | SparksLyse`} description={t("notFound.text")}>
+  <main class="wrap flex flex-col items-center pb-20 text-center">
+    <Scene name="lost" class="mt-6 aspect-4/3 w-full max-w-2xl rounded-3xl" />
+    {listLanguages.map((lang) => {
+      const tr = useTranslations(lang);
+      return (
+        <div data-lang={lang} lang={lang} hidden={lang !== "fr"}>
+          <h1 class="t-title mt-10">{tr("notFound.title")}</h1>
+          <p class="t-lead mt-3">{tr("notFound.text")}</p>
+          <a href={`${import.meta.env.BASE_URL}${lang}/`} class="btn btn-primary mt-8">{tr("notFound.home")} <Arrow /></a>
+        </div>
+      );
+    })}
+  </main>
 </Layout>
+
+<script>
+  if (/^\/en(\/|$)/.test(location.pathname)) {
+    document.querySelectorAll<HTMLElement>("main [data-lang]").forEach((el) => (el.hidden = el.dataset.lang !== "en"));
+  }
+</script>

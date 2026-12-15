@@ -6,14 +6,10 @@ import { getCollection, render } from "astro:content";
 export async function getStaticPaths() {
   const blogEntries = await getCollection("blog");
   return blogEntries.map((post) => {
-    const [lang, ...slugParts] = post.id.split('/');
-    const slug = slugParts.join('/');
+    const [lang, ...slugParts] = post.id.split("/");
 
     return {
-      params: {
-        lang: lang,
-        slug: slug,
-      },
+      params: { lang, slug: slugParts.join("/") },
       props: { post, lang: (lang in languages ? lang : defaultLang) as Lang },
     };
   });
@@ -24,26 +20,52 @@ const t = useTranslations(lang);
 const { Content } = await render(post);
 ---
 
-<Layout
-  title="SparksLyse, l'IA Open-Source"
-  description={`${post.data.title}`}
->
-  <main
-    class="legal-page blog-article-page"
-  >
-    <a
-      href={`${import.meta.env.BASE_URL}${getLocalizedPath("blog", lang)}`}
-      class="mb-8 inline-flex min-h-11 items-center gap-2 border border-white/20 px-4 text-sm text-white transition hover:border-[#e8ff9c]/60 hover:text-[#e8ff9c]"
-    >
-      <span aria-hidden="true">←</span>
+<Layout title={`${post.data.title} | SparksLyse`} description={post.data.description}>
+  <div class="progress" aria-hidden="true"></div>
+  <main class="legal-page">
+    <a href={`${import.meta.env.BASE_URL}${getLocalizedPath("blog", lang)}`} class="link back">
+      <svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M13 8H3M7 4 3 8l4 4" />
+      </svg>
       {t("blog.return")}
     </a>
-    <h1 class="text-5xl">{post.data.title}</h1>
-    <p class="mt-2">
-      {t("blog.publishedAt")}{" "}{post.data.pubDate.toLocaleDateString(lang)}
+    <p class="mt-10 text-[15px] text-ink-mute">
+      {t("blog.publishedAt")}{" "}
+      <time datetime={post.data.pubDate.toISOString()}>{post.data.pubDate.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" })}</time>
     </p>
-    <article class="bg-[#0a0a0a]/30 rounded-md w-fit px-10 py-5 justify-center mt-6 legal-content">
+    <h1 class="t-title mt-3">{post.data.title}</h1>
+    <article class="legal-content mt-10">
       <Content />
     </article>
   </main>
 </Layout>
+
+<style>
+  .back:hover .arrow {
+    transform: translateX(-3px) !important;
+  }
+
+  .progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 60;
+        display: block;
+        height: 2px;
+        background: var(--accent);
+        transform-origin: left;
+        animation: read linear both;
+        animation-timeline: scroll();
+      }
+    }
+  }
+
+  @keyframes read {
+    from { transform: scaleX(0); }
+  }
+</style>

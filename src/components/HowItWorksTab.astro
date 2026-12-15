@@ -1,0 +1,261 @@
+---
+import { useTranslations, type Lang } from "@/i18n/ui";
+import { star } from "./art/scenes";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+
+const steps = [
+  { title: t("comp_howitworks.howitworks1Title"), text: t("comp_howitworks.howitworks1Desc") },
+  { title: t("comp_howitworks.howitworks2Title"), text: t("comp_howitworks.howitworks2Desc") },
+  { title: t("comp_howitworks.howitworks3Title"), text: t("comp_howitworks.howitworks3Desc") },
+];
+const question = t("index.heroExamples.prompt1");
+const answer = t("comp_howitworks.demoAnswer").split(" ");
+const bigStar = star(0, 0, 100, { levels: 44, className: "art-turn" });
+---
+
+<div class="steps" data-steps data-step="2">
+  <ol class="flex flex-col">
+    {steps.map((step, i) => (
+      <li>
+        <button type="button" class="step" aria-current={i === 2 ? "step" : undefined}>
+          <span class="step-number tabular-nums">{i + 1}</span>
+          <span>
+            <span class="t-heading block font-medium">{step.title}</span>
+            <span class="mt-1 block">{step.text}</span>
+          </span>
+          <span class="step-line" aria-hidden="true"></span>
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <div class="stage" role="img" aria-label={t("comp_howitworks.demoLabel")}>
+    <div class="art stage-star" aria-hidden="true"><svg viewBox="-110 -110 220 220" set:html={bigStar} /></div>
+    <div class="demo" aria-hidden="true">
+      <p class="bubble-user">{question}</p>
+      <p class="think"><span class="spark spark-live"></span>{t("comp_howitworks.thinking")}</p>
+      <p class="tool"><span class="spark text-accent"></span><span class="font-medium">{t("comp_feature.tool")} · {t("comp_feature.tool2")}</span><span class="text-ink-mute">84</span></p>
+      <p class="answer">{answer.map((word, i) => <Fragment><span style={`--w:${i}`}>{word}</span>{" "}</Fragment>)}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .steps {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .step {
+    position: relative;
+    display: flex;
+    gap: 1.25rem;
+    width: 100%;
+    padding-block: 1.5rem;
+    text-align: left;
+    color: var(--ink-mute);
+    transition: color 300ms var(--ease);
+  }
+
+  .step:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .step-number {
+    width: 1.25rem;
+    line-height: 1.8rem;
+  }
+
+  .step::before,
+  .step-line {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line-strong);
+  }
+
+  .step-line {
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .step[aria-current] .step-line {
+    transform: scaleX(1);
+  }
+
+  .steps[data-playing] .step[aria-current] .step-line {
+    animation: step-fill var(--step-time, 4s) linear;
+  }
+
+  .steps[data-paused] .step-line {
+    animation-play-state: paused !important;
+  }
+
+  @keyframes step-fill {
+    from { transform: scaleX(0); }
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 26rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: linear-gradient(160deg, #00233a, #00507c 60%, #2f9be8);
+  }
+
+  .stage-star {
+    position: absolute;
+    right: -9rem;
+    bottom: -11rem;
+    width: 30rem;
+    aspect-ratio: 1;
+  }
+
+  .demo {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    width: min(100%, 25rem);
+    min-height: 12.5rem;
+    align-content: start;
+    margin-inline: auto;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--page);
+    box-shadow: 0 24px 64px rgb(0 18 32 / 0.35);
+    font-size: 0.9375rem;
+  }
+
+  .demo > * {
+    width: fit-content;
+    max-width: 100%;
+    transition:
+      opacity 420ms var(--ease),
+      transform 420ms var(--ease);
+  }
+
+  .bubble-user {
+    margin-left: auto;
+    padding: 0.625rem 1rem;
+    border-radius: 1rem 1rem 0.375rem;
+    background: var(--ink);
+    color: var(--page);
+  }
+
+  .think,
+  .tool {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    grid-area: 2 / 1;
+  }
+
+  .think {
+    padding-block: 0.625rem;
+    color: var(--ink-mute);
+  }
+
+  .tool {
+    padding: 0.625rem 1rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+  }
+
+  .answer {
+    font-size: 1.125rem;
+  }
+
+  .answer span {
+    display: inline-block;
+    transition:
+      opacity 380ms var(--ease),
+      transform 380ms var(--ease);
+    transition-delay: calc(var(--w) * 90ms);
+  }
+
+  [data-step="0"] :is(.think, .tool),
+  [data-step="1"] .tool,
+  [data-step="2"] .think {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  [data-step="0"] .bubble-user {
+    animation: rise-in 520ms var(--ease);
+  }
+
+  :is([data-step="0"], [data-step="1"]) .answer span {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: none;
+  }
+
+  @media (min-width: 64rem) {
+    .steps {
+      grid-template-columns: 1fr 1.35fr;
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .stage {
+      min-height: 30rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-steps]");
+
+  if (root) {
+    const buttons = [...root.querySelectorAll("button")];
+    let step = 0;
+
+    const show = (index: number) => {
+      step = index;
+      root.dataset.step = String(index);
+      buttons.forEach((button, i) => {
+        if (i === index) button.setAttribute("aria-current", "step");
+        else button.removeAttribute("aria-current");
+      });
+    };
+
+    buttons.forEach((button, i) =>
+      button.addEventListener("click", () => {
+        root.removeAttribute("data-playing");
+        show(i);
+      }),
+    );
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let hover = false;
+      let focus = false;
+      let visible = false;
+      const sync = () => root.toggleAttribute("data-paused", hover || focus || !visible);
+
+      root.addEventListener("pointerenter", () => ((hover = true), sync()));
+      root.addEventListener("pointerleave", () => ((hover = false), sync()));
+      root.addEventListener("focusin", () => ((focus = true), sync()));
+      root.addEventListener("focusout", () => ((focus = false), sync()));
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      }, { threshold: 0.35 }).observe(root);
+
+      root.addEventListener("animationend", (event) => {
+        if ((event.target as Element).classList.contains("step-line") && root.hasAttribute("data-playing")) {
+          show((step + 1) % buttons.length);
+        }
+      });
+      root.setAttribute("data-playing", "");
+      sync();
+      show(0);
+    }
+  }
+</script>

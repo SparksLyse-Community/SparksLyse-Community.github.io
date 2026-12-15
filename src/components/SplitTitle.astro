@@ -1,0 +1,18 @@
+---
+interface Props {
+  as?: "h1" | "h2" | "p";
+  text: string;
+  muted?: string;
+  id?: string;
+  class?: string;
+}
+
+const { as: Tag = "h2", text, muted, id, class: className } = Astro.props;
+const main = text.split(" ");
+const rest = muted ? muted.split(" ") : [];
+---
+
+<Tag id={id} class:list={["split", className]} data-split>
+  {main.map((word, i) => <Fragment><span class="w" style={`--w:${i}`}>{word}</span>{" "}</Fragment>)}
+  {rest.map((word, i) => <Fragment><span class="w text-ink-mute" style={`--w:${main.length + i}`}>{word}</span>{" "}</Fragment>)}
+</Tag>

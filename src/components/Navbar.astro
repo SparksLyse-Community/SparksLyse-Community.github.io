@@ -1,0 +1,303 @@
+---
+import { getLocalizedPath, useTranslations, type Lang } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const to = (path: string) => `${import.meta.env.BASE_URL}${getLocalizedPath(path, lang)}`;
+
+const links = [
+  { href: to("#about"), label: t("index.about") },
+  { href: to("equipe"), label: t("comp_navbar.ourteam") },
+  { href: to("train"), label: t("comp_navbar.train") },
+  { href: to("blog"), label: t("comp_navbar.blog") },
+  { href: to("#faq"), label: t("index.faq") },
+  { href: to("#soutien"), label: t("index.support") },
+];
+const here = Astro.url.pathname.replace(/\/$/, "");
+const isCurrent = (href: string) => !href.includes("#") && here.startsWith(href);
+---
+
+<header class="site-header" data-header>
+  <nav class="wrap flex h-16 items-center justify-between gap-6" aria-label={t("comp_navbar.label")}>
+    <a href={to("#hero")} class="brand flex shrink-0 items-center gap-2 text-lg font-medium">
+      <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="28" height="28" class="size-7" />
+      SparksLyse
+    </a>
+
+    <ul class="hidden items-center gap-7 text-[15px] lg:flex">
+      {links.map((link) => (
+        <li>
+          <a href={link.href} class="nav-link" aria-current={isCurrent(link.href) ? "page" : undefined}>
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="flex items-center gap-1">
+      <button type="button" class="icon-btn" data-theme-toggle aria-label={t("comp_navbar.theme")} title={t("comp_navbar.theme")}>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle class="sun-core" cx="10" cy="10" r="3.5" />
+          <path class="sun-rays" d="M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M4.2 15.8l1.2-1.2M14.6 5.4l1.2-1.2" />
+          <path class="moon" d="M16 11.9A6.6 6.6 0 0 1 8.1 4a6.6 6.6 0 1 0 7.9 7.9Z" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button type="button" class="icon-btn lg:hidden" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label={t("comp_navbar.menu")}>
+        <span class="burger" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="mobile-menu lg:hidden" inert>
+    <ul class="wrap flex flex-col pt-2 pb-6">
+      {links.map((link, i) => (
+        <li style={`--i:${i}`}>
+          <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 240ms var(--ease),
+      border-color 240ms var(--ease),
+      transform 360ms var(--ease);
+  }
+
+  .site-header:is([data-scrolled], [data-open]) {
+    background: var(--page);
+    border-color: var(--line);
+  }
+
+  .site-header[data-hidden]:not([data-open], :focus-within) {
+    transform: translateY(-100%);
+  }
+
+  .brand img {
+    transition: transform 700ms var(--ease);
+  }
+
+  .brand:hover img {
+    transform: rotate(45deg);
+  }
+
+  .nav-link {
+    position: relative;
+    display: block;
+    padding-block: 0.5rem;
+    color: var(--ink-soft);
+    transition: color 160ms var(--ease);
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.25rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 280ms var(--ease);
+  }
+
+  .nav-link:is(:hover, [aria-current]) {
+    color: var(--ink);
+  }
+
+  .nav-link:is(:hover, [aria-current])::after {
+    transform: scaleX(1);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    color: var(--ink);
+    transition:
+      background-color 160ms var(--ease),
+      transform 160ms var(--ease);
+  }
+
+  .icon-btn:hover {
+    background: var(--surface);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .icon-btn svg > * {
+    transform-origin: 10px 10px;
+    transition:
+      opacity 240ms var(--ease),
+      transform 420ms var(--ease);
+  }
+
+  .moon {
+    opacity: 0;
+    transform: rotate(-70deg) scale(0.6);
+  }
+
+  :global([data-theme="dark"]) .moon {
+    opacity: 1;
+    transform: none;
+  }
+
+  :global([data-theme="dark"]) :is(.sun-core, .sun-rays) {
+    opacity: 0;
+    transform: rotate(70deg) scale(0.6);
+  }
+
+  .lg\:hidden.icon-btn {
+    @media (min-width: 64rem) {
+      display: none;
+    }
+  }
+
+  .burger,
+  .burger::before {
+    display: block;
+    width: 1.125rem;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 280ms var(--ease);
+  }
+
+  .burger {
+    transform: translateY(-3px);
+  }
+
+  .burger::before {
+    content: "";
+    transform: translateY(6px);
+  }
+
+  [data-open] .burger {
+    transform: rotate(45deg);
+  }
+
+  [data-open] .burger::before {
+    transform: rotate(-90deg);
+  }
+
+  .mobile-menu {
+    position: absolute;
+    inset: 100% 0 auto;
+    height: calc(100svh - var(--header));
+    overflow-y: auto;
+    background: var(--page);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 220ms var(--ease),
+      visibility 0s 220ms;
+  }
+
+  [data-open] .mobile-menu {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .mobile-menu li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mobile-menu a {
+    display: block;
+    padding-block: 1rem;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  [data-open] .mobile-menu li {
+    animation: rise-in 420ms var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const toggle = header.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+  const menu = document.getElementById("mobile-menu")!;
+  const themeButton = header.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  const root = document.documentElement;
+
+  let last = window.scrollY;
+  const onScroll = () => {
+    const y = window.scrollY;
+    header.toggleAttribute("data-scrolled", y > 8);
+    if (Math.abs(y - last) > 6) {
+      header.toggleAttribute("data-hidden", y > last && y > 320);
+      last = y;
+    }
+  };
+  onScroll();
+  addEventListener("scroll", onScroll, { passive: true });
+
+  const setMenu = (open: boolean) => {
+    header.toggleAttribute("data-open", open);
+    menu.inert = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    root.style.overflow = open ? "hidden" : "";
+  };
+  toggle.addEventListener("click", () => setMenu(!header.hasAttribute("data-open")));
+  menu.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) setMenu(false);
+  });
+  addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !header.hasAttribute("data-open")) return;
+    setMenu(false);
+    toggle.focus();
+  });
+  matchMedia("(min-width: 64rem)").addEventListener("change", (event) => event.matches && setMenu(false));
+
+  const applyTheme = () => {
+    const dark = root.dataset.theme !== "dark";
+    if (dark) root.dataset.theme = "dark";
+    else delete root.dataset.theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#071019" : "#ffffff");
+    try {
+      localStorage.setItem("sparkslyse-theme", dark ? "dark" : "light");
+    } catch {
+    }
+  };
+
+  themeButton.addEventListener("click", async () => {
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || still) return applyTheme();
+
+    const { left, top, width, height } = themeButton.getBoundingClientRect();
+    const [x, y] = [left + width / 2, top + height / 2];
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    root.classList.add("theme-swap");
+    const transition = document.startViewTransition(applyTheme);
+    try {
+      await transition.ready;
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" },
+      );
+      await transition.finished;
+    } finally {
+      root.classList.remove("theme-swap");
+    }
+  });
+</script>

@@ -1,0 +1,60 @@
+---
+import Scene from "./art/Scene.astro";
+import { useTranslations, type Lang } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+
+const cards = [
+  { scene: "zero", count: 336, decimals: 0, figure: t("comp_about.about1Figure"), title: t("comp_about.about1"), text: t("comp_about.about1Text") },
+  { scene: "french", count: 19.2, decimals: 1, figure: t("comp_about.about2Figure"), title: t("comp_about.about2"), text: t("comp_about.about2Text") },
+  { scene: "open", count: 3, decimals: 0, figure: t("comp_about.about3Figure"), title: t("comp_about.about3"), text: t("comp_about.about3Text") },
+] as const;
+---
+
+<div class="about-grid">
+  {cards.map((card, i) => (
+    <article class="about-card" data-reveal style={`--d:${i * 2}`}>
+      <Scene name={card.scene} class="about-art rounded-3xl" />
+      <div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h3 class="t-heading">{card.title}</h3>
+        <p class="text-[15px] text-ink-mute">
+          <span class="text-ink tabular-nums" data-count={card.count} data-decimals={card.decimals}>{card.count.toLocaleString(lang, { minimumFractionDigits: card.decimals })}</span>{" "}{card.figure}
+        </p>
+      </div>
+      <p class="mt-2 max-w-xl text-ink-soft">{card.text}</p>
+    </article>
+  ))}
+</div>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: 3rem 1.5rem;
+  }
+
+  .about-card :global(.about-art) {
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (min-width: 64rem) {
+    .about-grid {
+      grid-template-columns: 1.35fr 1fr;
+    }
+
+    .about-card:first-child {
+      display: flex;
+      flex-direction: column;
+      grid-row: span 2;
+    }
+
+    .about-card:first-child :global(.about-art) {
+      flex: 1;
+      aspect-ratio: auto;
+    }
+
+    .about-card:not(:first-child) :global(.about-art) {
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

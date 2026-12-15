@@ -1,0 +1,201 @@
+---
+import Scene from "./art/Scene.astro";
+import Arrow from "./Arrow.astro";
+import { getLocalizedPath, useTranslations, type Lang } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const chatUrl = `${import.meta.env.BASE_URL}${getLocalizedPath("chat", lang)}`;
+
+const features = [
+  { scene: "chat", title: t("comp_feature.features1Title"), text: t("comp_feature.features1Desc"), prompt: t("index.heroExamples.prompt4") },
+  { scene: "math", title: t("comp_feature.features2Title"), text: t("comp_feature.features2Desc"), prompt: t("index.heroExamples.prompt1"), tool: t("comp_feature.tool2"), args: "12*(3+4)" },
+  { scene: "weather", title: t("comp_feature.features3Title"), text: t("comp_feature.features3Desc"), prompt: t("index.heroExamples.prompt2"), tool: t("comp_feature.tool3"), args: t("comp_feature.city") },
+  { scene: "time", title: t("comp_feature.features4Title"), text: t("comp_feature.features4Desc"), prompt: t("index.heroExamples.prompt3"), tool: t("comp_feature.tool4"), args: "Asia/Tokyo" },
+] as const;
+---
+
+<div data-tabs>
+  <div class="tabs" role="tablist" aria-label={t("comp_feature.label")}>
+    <span class="tab-pill" aria-hidden="true"></span>
+    {features.map((feature, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`feature-tab-${i}`}
+        aria-controls={`feature-panel-${i}`}
+        aria-selected={i === 0 ? "true" : "false"}
+        tabindex={i === 0 ? 0 : -1}
+        class="tab"
+      >
+        {feature.title}
+      </button>
+    ))}
+  </div>
+
+  <div class="panels mt-8">
+    {features.map((feature, i) => (
+      <div role="tabpanel" id={`feature-panel-${i}`} aria-labelledby={`feature-tab-${i}`} class="panel" data-active={i === 0 ? "" : undefined}>
+        <Scene name={feature.scene} class="aspect-4/3 rounded-3xl lg:aspect-auto lg:h-120" />
+        <div class="panel-text flex flex-col justify-center">
+          <h3 class="t-title text-[2rem]!">{feature.title}</h3>
+          <p class="t-lead mt-4 max-w-md">{feature.text}</p>
+
+          <div class="mt-8 flex max-w-md flex-col gap-3 text-[15px]">
+            <p class="ml-auto w-fit rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-page">{feature.prompt}</p>
+            {"tool" in feature && (
+              <p class="flex w-fit max-w-full items-center gap-2.5 rounded-2xl border border-line-strong px-4 py-2.5">
+                <span class="spark text-accent" aria-hidden="true"></span>
+                <span class="font-medium">{t("comp_feature.tool")} · {feature.tool}</span>
+                <span class="truncate text-ink-mute">{feature.args}</span>
+              </p>
+            )}
+          </div>
+
+          <a class="link mt-8" href={`${chatUrl}?q=${encodeURIComponent(feature.prompt)}`}>
+            {t("comp_feature.try")} <Arrow />
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .tabs {
+    position: relative;
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0.25rem;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: var(--surface);
+    scrollbar-width: none;
+  }
+
+  .tab {
+    position: relative;
+    flex: none;
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: color 200ms var(--ease);
+  }
+
+  .tab:focus-visible {
+    outline-offset: -3px;
+    border-radius: 999px;
+  }
+
+  .tab:is(:hover, [aria-selected="true"]) {
+    color: var(--ink);
+  }
+
+  .tab-pill {
+    position: absolute;
+    inset: 0.25rem auto 0.25rem 0;
+    width: var(--w, 0);
+    border-radius: 999px;
+    background: var(--page);
+    box-shadow: 0 1px 3px rgb(10 26 38 / 0.12);
+    transform: translateX(var(--x, 0));
+    transition: transform 420ms var(--ease);
+  }
+
+  :global([data-theme="dark"]) .tab-pill {
+    background: var(--surface-strong);
+  }
+
+  .panels {
+    display: grid;
+  }
+
+  .panel {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+  }
+
+  :global(.js) .panel {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 200ms var(--ease),
+      visibility 0s 200ms;
+  }
+
+  :global(.js) .panel[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transition:
+      opacity 420ms var(--ease) 80ms,
+      visibility 0s;
+  }
+
+  :global(.js) .panel .panel-text > * {
+    transform: translateY(12px);
+    transition: transform 520ms var(--ease);
+  }
+
+  :global(.js) .panel[data-active] .panel-text > * {
+    transform: none;
+  }
+
+  .panel[data-active] .panel-text > :nth-child(2) { transition-delay: 60ms; }
+  .panel[data-active] .panel-text > :nth-child(3) { transition-delay: 120ms; }
+  .panel[data-active] .panel-text > :nth-child(4) { transition-delay: 180ms; }
+
+  @media (min-width: 64rem) {
+    .panel {
+      grid-template-columns: 1.35fr 1fr;
+      align-content: stretch;
+      gap: 4rem;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-tabs]");
+
+  if (root) {
+    const list = root.querySelector<HTMLElement>("[role=tablist]")!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[role=tabpanel]")];
+
+    const place = () => {
+      const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true")!;
+      list.style.setProperty("--x", `${active.offsetLeft}px`);
+      list.style.setProperty("--w", `${active.offsetWidth}px`);
+    };
+
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].toggleAttribute("data-active", i === index);
+      });
+      place();
+      const tab = tabs[index];
+      list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: "smooth" });
+      if (focus) tab.focus({ preventScroll: true });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(i));
+      tab.addEventListener("keydown", (event) => {
+        const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select((next + tabs.length) % tabs.length, true);
+      });
+    });
+
+    new ResizeObserver(place).observe(list);
+    document.fonts.ready.then(place);
+  }
+</script>

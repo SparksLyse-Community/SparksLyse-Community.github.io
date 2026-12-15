@@ -1,0 +1,209 @@
+---
+interface Props {
+  chatUrl: string;
+  placeholder: string;
+  submitLabel: string;
+  examplesLabel: string;
+  examples: string[];
+}
+
+const { chatUrl, placeholder, submitLabel, examplesLabel, examples } = Astro.props;
+---
+
+<div class="w-full max-w-2xl" data-hero-prompt>
+  <form action={chatUrl} method="get" class="prompt">
+    <input
+      type="text"
+      name="q"
+      autocomplete="off"
+      aria-label={placeholder}
+      placeholder={placeholder}
+      data-placeholder={placeholder}
+      class="min-w-0 flex-1 bg-transparent px-4 text-base outline-none placeholder:text-ink-mute sm:text-lg"
+    />
+    <button type="submit" class="send" aria-label={submitLabel} title={submitLabel}>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 16V4M5 9l5-5 5 5" />
+      </svg>
+    </button>
+  </form>
+
+  <ul class="chips" aria-label={examplesLabel}>
+    {examples.map((example) => (
+      <li>
+        <a class="chip" href={`${chatUrl}?q=${encodeURIComponent(example)}`} data-example={example}>{example}</a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--page);
+    box-shadow: var(--shadow-float);
+    transition: border-color 200ms var(--ease);
+  }
+
+  .prompt:focus-within {
+    border-color: var(--accent);
+  }
+
+  .prompt input:focus-visible {
+    outline: none;
+  }
+
+  .send {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--page);
+    transition: transform 160ms var(--ease);
+  }
+
+  .send svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    transition: transform 240ms var(--ease);
+  }
+
+  .send:hover svg {
+    transform: translateY(-2px);
+  }
+
+  .send:active {
+    transform: scale(0.94);
+  }
+
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem -1.75rem 0;
+    padding: 0.25rem 1.75rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips li {
+    flex: none;
+  }
+
+  @media (min-width: 48rem) {
+    .chips {
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .chips {
+      margin-inline: -8rem;
+    }
+  }
+
+  .chip {
+    display: block;
+    padding: 0.5rem 0.875rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--page) 72%, transparent);
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    transition:
+      color 160ms var(--ease),
+      background-color 160ms var(--ease),
+      border-color 160ms var(--ease),
+      transform 160ms var(--ease);
+  }
+
+  .chip:is(:hover, [data-active]) {
+    border-color: var(--line-strong);
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  .chip:active {
+    transform: scale(0.97);
+  }
+</style>
+
+<script>
+  const box = document.querySelector<HTMLElement>("[data-hero-prompt]");
+
+  if (box) {
+    const form = box.querySelector("form")!;
+    const input = box.querySelector("input")!;
+    const chips = [...box.querySelectorAll<HTMLAnchorElement>("[data-example]")];
+    const resting = input.dataset.placeholder!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    let visible = true;
+    let picked = false;
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(box);
+
+    const idle = () => !picked && visible && !document.hidden && !input.value && document.activeElement !== input;
+
+    const rest = async () => {
+      await wait(2200);
+      for (let i = 0; ; i = (i + 1) % chips.length) {
+        while (!idle()) {
+          input.placeholder = resting;
+          await wait(500);
+          if (picked) return;
+        }
+        const text = chips[i].dataset.example!;
+        chips[i].toggleAttribute("data-active", true);
+        for (let n = 1; n <= text.length && idle(); n++) {
+          input.placeholder = text.slice(0, n);
+          await wait(34);
+        }
+        for (let t = 0; t < 20 && idle(); t++) await wait(100);
+        chips[i].removeAttribute("data-active");
+        input.placeholder = resting;
+        await wait(700);
+      }
+    };
+    if (!still) void rest();
+
+    for (const chip of chips) {
+      chip.addEventListener("click", async (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || still) return;
+        event.preventDefault();
+        if (picked) return;
+        picked = true;
+        const text = chip.dataset.example!;
+        for (let n = 1; n <= text.length; n++) {
+          input.value = text.slice(0, n);
+          await wait(12);
+        }
+        form.requestSubmit();
+      });
+    }
+
+    form.addEventListener("submit", (event) => {
+      if (input.value.trim()) return;
+      event.preventDefault();
+      window.location.href = form.action;
+    });
+
+    addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      picked = false;
+      input.value = "";
+    });
+  }
+</script>

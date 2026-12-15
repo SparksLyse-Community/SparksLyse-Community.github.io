@@ -1,17 +1,24 @@
 ---
+import "../styles/fonts.css";
+import "../styles/global.css";
+import "../styles/art.css";
+
+import font400 from "@fontsource/host-grotesk/files/host-grotesk-latin-400-normal.woff2?url";
+import font500 from "@fontsource/host-grotesk/files/host-grotesk-latin-500-normal.woff2?url";
+import Navbar from "@/components/Navbar.astro";
+import { defaultLang, getLocalizedPath, languages, listLanguages, useTranslations, type Lang } from "@/i18n/ui";
+
 interface Props {
   title?: string;
   description?: string;
-  ogSlug?: string;
 }
 
 const {
-  title = "SparksLyse, l'IA Open-Source",
-  description = "Quand l'IA rencontre l'Open-Source",
+  title = "SparksLyse, l'IA open source en français",
+  description = "SparksLyse entraîne son propre modèle de langage de zéro, en français et en public.",
 } = Astro.props;
 
 const siteUrl = Astro.url;
-
 const pathname = Astro.url.pathname;
 
 const ogName =
@@ -26,42 +33,84 @@ const ogImage = `${siteUrl.origin}/og/${ogName}.png`;
 
 const { lang: langParam } = Astro.params;
 const lang = (langParam && langParam in languages ? langParam : defaultLang) as Lang;
-
 const t = useTranslations(lang);
 
-import "../styles/global.css";
-import "../styles/fonts.css";
+const to = (path: string) => `${import.meta.env.BASE_URL}${getLocalizedPath(path, lang)}`;
+const GITHUB = "https://github.com/SparksLyse-Community";
+const DISCORD = "https://discord.gg/6EFNjMaxEF";
 
-import noise from "../assets/images/noise.png";
-import Navbar from "../components/Navbar";
-import { Globe } from "lucide-react";
-import { defaultLang, getLocalizedPath, languages, listLanguages, useTranslations, type Lang } from "@/i18n/ui";
+const columns = [
+  {
+    title: t("footer.product"),
+    links: [
+      [t("footer.chat"), to("chat")],
+      [t("footer.features"), to("#features")],
+      [t("comp_navbar.train"), to("train")],
+      [t("index.faq"), to("#faq")],
+    ],
+  },
+  {
+    title: t("footer.project"),
+    links: [
+      [t("index.about"), to("#about")],
+      [t("comp_navbar.ourteam"), to("equipe")],
+      [t("footer.contributors"), to("contributors")],
+      [t("index.partners"), to("partenaires")],
+      [t("comp_navbar.blog"), to("blog")],
+    ],
+  },
+  {
+    title: t("footer.community"),
+    links: [
+      ["GitHub", GITHUB],
+      ["Discord", DISCORD],
+      [t("index.support"), to("#soutien")],
+    ],
+  },
+  {
+    title: t("footer.legalGroup"),
+    links: [
+      [t("footer.legal"), to("mentions-legales")],
+      [t("footer.confi"), to("politique-confidentialite")],
+      [t("footer.cookies"), to("politique-cookies")],
+      [t("footer.cgu"), to("cgu")],
+    ],
+  },
+];
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#ffffff" />
+
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      try {
+        if (localStorage.getItem("sparkslyse-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#071019";
+        }
+      } catch {}
+    </script>
 
     <title>{title}</title>
-
     <meta name="description" content={description} />
-
     <link rel="canonical" href={siteUrl.href} />
+    <link rel="preload" href={font400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={font500} as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" href={`${import.meta.env.BASE_URL}logo.png`} />
     <link rel="apple-touch-icon" href={`${import.meta.env.BASE_URL}logo.png`} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={"SparksLyse"} />
+    <meta property="og:site_name" content="SparksLyse" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={siteUrl.href} />
-
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -73,193 +122,59 @@ import { defaultLang, getLocalizedPath, languages, listLanguages, useTranslation
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="sitemap" href={`${import.meta.env.BASE_URL}sitemap-index.xml`} />
-
     <meta name="robots" content="max-image-preview:large" />
   </head>
 
-  <body class="min-h-screen overflow-x-hidden bg-[#0a0a0a] text-white">
-    <div class="fixed top-0 left-0 right-0 z-60">
-      <Navbar lang={lang} client:load />
-    </div>
-    <slot />
+  <body>
+    <a href="#contenu" class="btn btn-primary sr-only focus:not-sr-only focus:fixed! focus:top-3 focus:left-3 focus:z-60">
+      {t("skip")}
+    </a>
+    <Navbar lang={lang} />
+    <div id="contenu" class="contents"><slot /></div>
 
-    <footer
-      class="relative
-        z-10
-        border-t
-        border-white/10
-        px-4
-        py-8
-  
-        sm:px-6
-        sm:py-10
-  
-        md:px-10
-  
-        lg:px-16"
-    >
-      <div
-        class="mx-auto
-          flex
-          w-full
-          max-w-300
-          flex-col
-          gap-6"
-      >
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("#hero", lang)}`}
-            class="text-base
-              font-medium
-              text-white
-              transition-opacity
-              hover:opacity-80"
-          >
-            SparksLyse
-          </a>
-
-          <p class="mt-2 text-sm text-white/45">
-            {t("footer.text")}
-          </p>
+    <footer class="border-t border-line">
+      <div class="wrap py-16">
+        <div class="grid gap-12 lg:grid-cols-[1.4fr_3fr]">
+          <div>
+            <a href={to("#hero")} class="flex w-fit items-center gap-2 text-lg font-medium">
+              <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" width="28" height="28" class="size-7" loading="lazy" />
+              SparksLyse
+            </a>
+            <p class="mt-3 max-w-64 text-[15px] text-ink-soft">{t("footer.text")}</p>
           </div>
 
-          <div class="flex shrink-0 items-center gap-2">
-            <Globe size={16} strokeWidth={1.75} className="text-white/55" aria-hidden="true" />
-            <select
-              id="footer-language"
-              class="rounded border border-white/15 bg-[#111] px-3 py-2 text-sm text-white outline-none transition-colors focus:border-white/50"
-              aria-label={lang === "fr" ? "Choisir la langue" : "Choose language"}
-            >
-              {listLanguages.map((language) => (
-                <option value={language} selected={language === lang}>
-                  {languages[language]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <nav class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4" aria-label={t("footer.label")}>
+            {columns.map((column) => (
+              <div>
+                <p class="text-sm text-ink-mute">{column.title}</p>
+                <ul class="mt-3 flex flex-col gap-1">
+                  {column.links.map(([label, href]) => (
+                    <li>
+                      <a
+                        href={href}
+                        class="link font-normal! text-[15px]"
+                        {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
-        <div class="border-y border-white/10 py-4">
-          <nav
-            aria-label={lang === "fr" ? "Navigation du pied de page" : "Footer navigation"}
-            class="flex
-              flex-wrap
-              gap-x-5
-              gap-y-3
-              text-sm
-              text-white/55
-
-              sm:gap-x-6"
-          >
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("#about", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("index.about")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("#features", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("footer.features")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("mentions-legales", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("footer.legal")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("politique-confidentialite", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("footer.confi")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("politique-cookies", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("footer.cookies")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("cgu", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("footer.cgu")}
-          </a>
-
-          <a
-            href="https://github.com/SparksLyse-Community"
-            target="_blank"
-            rel="noreferrer"
-            class="transition hover:text-white"
-          >
-            Github
-          </a>
-
-          <a
-            href="https://discord.gg/6EFNjMaxEF"
-            target="_blank"
-            rel="noreferrer"
-            class="transition hover:text-white"
-          >
-            Discord
-          </a>
-
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("#faq", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("index.faq")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("/partenaires", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("index.partners")}
-          </a>
-
-          <a
-            href={`${import.meta.env.BASE_URL}${getLocalizedPath("#soutien", lang)}`}
-            class="transition hover:text-white"
-          >
-            {t("index.support")}
-          </a>
-          </nav>
+        <div class="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p class="text-sm text-ink-mute">{t("index.warning")}</p>
+          <select id="footer-language" class="field py-1! text-sm!" aria-label={t("footer.language")}>
+            {listLanguages.map((language) => (
+              <option value={language} selected={language === lang}>{languages[language]}</option>
+            ))}
+          </select>
         </div>
       </div>
     </footer>
-
-    <div
-      class="pointer-events-none
-        fixed
-        inset-0
-        z-[-1]
-        overflow-hidden
-        opacity-[0.13]
-        select-none"
-      aria-hidden="true"
-    >
-      <div
-        class="absolute
-          inset-0
-          bg-repeat
-          bg-center"
-        style={`
-          background-image: url(${noise.src});
-          background-size: 153.5px auto;
-        `}
-      >
-      </div>
-    </div>
   </body>
 </html>
 
@@ -271,10 +186,48 @@ import { defaultLang, getLocalizedPath, languages, listLanguages, useTranslation
       const segments = window.location.pathname.split("/");
       const localeIndex = segments.findIndex((segment) => segment === "fr" || segment === "en");
 
-      if (localeIndex === -1) return;
+      if (localeIndex === -1) {
+        window.location.assign(`${import.meta.env.BASE_URL}${languageSelect.value}/`);
+        return;
+      }
 
       segments[localeIndex] = languageSelect.value;
       window.location.assign(`${segments.join("/")}${window.location.hash}`);
     });
   }
+
+  const countUp = (element: HTMLElement) => {
+    const target = Number(element.dataset.count);
+    const decimals = Number(element.dataset.decimals ?? 0);
+    const format = new Intl.NumberFormat(document.documentElement.lang, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 1100);
+      element.textContent = format.format(target * (1 - (1 - t) ** 4));
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        reveal.unobserve(target);
+        target.setAttribute("data-in", "");
+        if (!still && target instanceof HTMLElement && target.dataset.count) countUp(target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+  );
+  document.querySelectorAll("[data-reveal], [data-split], [data-count]").forEach((el) => reveal.observe(el));
+
+  const live = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) target.classList.toggle("is-live", isIntersecting);
+  });
+  document.querySelectorAll(".art").forEach((el) => live.observe(el));
 </script>

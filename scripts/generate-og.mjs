@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import { scenes } from "../src/components/art/scenes.ts";
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
@@ -14,7 +15,7 @@ const FONT_DIR = path.join(
   ROOT,
   "node_modules",
   "@fontsource",
-  "roboto",
+  "host-grotesk",
   "files",
 );
 
@@ -110,160 +111,75 @@ function slugify(url) {
     .replace(/[^a-zA-Z0-9-_]/g, "-");
 }
 
-async function generateImage({
-  title,
-  description,
-  url,
-  regularFont,
-  boldFont,
-}) {
+function drawBackground() {
+  const { width, body } = scenes.rise();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="${(width - WIDTH) / 2} 10 ${WIDTH} ${HEIGHT}">${body}</svg>`;
+
+  return toDataUri(new Resvg(svg).render().asPng());
+}
+
+function toDataUri(png) {
+  return `data:image/png;base64,${Buffer.from(png).toString("base64")}`;
+}
+
+const box = (style, children) => ({
+  type: "div",
+  props: { style: { display: "flex", ...style }, children },
+});
+
+async function generateImage({ title, description, background, logo, regularFont, mediumFont }) {
+  const heading = title.replace(/\s*[|-]\s*SparksLyse$/, "");
+
   const svg = await satori(
-    {
-      type: "div",
-
-      props: {
-        style: {
-          width: `${WIDTH}px`,
-          height: `${HEIGHT}px`,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: "64px",
-          background: "linear-gradient(135deg, #080812, #10102a, #080812)",
-          color: "white",
-          fontFamily: "Roboto",
-          position: "relative",
-          overflow: "hidden",
-        },
-
-        children: [
-          {
-            type: "div",
-            props: {
-              style: {
-                fontSize: "32px",
-                fontWeight: 700,
-              },
-              children: "SPARKSLYSE",
-            },
-          },
-
-          {
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                flexDirection: "column",
-                gap: "18px",
-                width: "100%",
-                maxWidth: "1000px",
-              },
-
-              children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      fontSize: title.length > 30 ? "52px" : "68px",
-                      fontWeight: 700,
-                      lineHeight: 1.05,
-                    },
-                    children: title,
-                  },
-                },
-
-                description
-                  ? {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          width: "900px",
-                          fontSize: "28px",
-                          lineHeight: 1.4,
-                          color: "#a1a1aa",
-                        },
-                        children: description,
-                      },
-                    }
-                  : null,
-              ],
-            },
-          },
-
-          {
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                justifyContent: "center",
-                fontSize: "30px",
-                fontWeight: 700,
-                background: "#10102a",
-                padding: "10px",
-                textAlign: "center",
-                border: "1px solid #fff",
-                borderRadius: "10px"
-              },
-              children: `${url.startsWith("/en/") ? "TRY FREE" : "ESSAYER GRATUITEMENT"}`,
-            },
-          },
-
-          {
-            type: "div",
-            props: {
-              style: {
-                display: "flex",
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-                width: "100%",
-                fontSize: "22px",
-                color: "#71717a",
-              },
-
-              children: [
-                {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                    },
-                    children: `sparkslyse-community.github.io${url}`,
-                  },
-                },
-
-                /* {
-                  type: "div",
-                  props: {
-                    style: {
-                      display: "flex",
-                    },
-                    children: "2026",
-                  },
-                }, */
-              ],
-            },
-          },
-        ],
+    box(
+      {
+        width: WIDTH,
+        height: HEIGHT,
+        flexDirection: "column",
+        alignItems: "center",
+        padding: "48px 80px",
+        backgroundImage: `url(${background})`,
+        backgroundSize: `${WIDTH}px ${HEIGHT}px`,
+        color: "#0a1a26",
+        fontFamily: "Host Grotesk",
+        textAlign: "center",
       },
-    },
-
+      [
+        box({ alignItems: "center", gap: 14, fontSize: 32, fontWeight: 500 }, [
+          { type: "img", props: { src: logo, width: 48, height: 48 } },
+          "SparksLyse",
+        ]),
+        box(
+          {
+            marginTop: 36,
+            maxWidth: 1000,
+            justifyContent: "center",
+            fontSize: heading.length > 60 ? 46 : heading.length > 30 ? 56 : 68,
+            fontWeight: 500,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.1,
+          },
+          heading,
+        ),
+        box(
+          {
+            marginTop: 18,
+            maxWidth: 860,
+            justifyContent: "center",
+            fontSize: 26,
+            lineHeight: 1.4,
+            color: "#43535f",
+          },
+          description,
+        ),
+      ],
+    ),
     {
       width: WIDTH,
       height: HEIGHT,
-
       fonts: [
-        {
-          name: "Roboto",
-          data: regularFont,
-          weight: 400,
-        },
-        {
-          name: "Roboto",
-          data: boldFont,
-          weight: 700,
-        },
+        { name: "Host Grotesk", data: regularFont, weight: 400 },
+        { name: "Host Grotesk", data: mediumFont, weight: 500 },
       ],
     },
   );
@@ -278,9 +194,13 @@ async function main() {
     recursive: true,
   });
 
-  const regularFont = await loadFont("roboto-latin-400-normal.woff");
+  const regularFont = await loadFont("host-grotesk-latin-400-normal.woff");
 
-  const boldFont = await loadFont("roboto-latin-700-normal.woff");
+  const mediumFont = await loadFont("host-grotesk-latin-500-normal.woff");
+
+  const background = drawBackground();
+
+  const logo = toDataUri(await fs.readFile(path.join(ROOT, "public", "logo.png")));
 
   const htmlFiles = await findHtmlFiles(DIST);
 
@@ -288,7 +208,6 @@ async function main() {
     const url = getPageUrl(file);
 
     if (url.startsWith("/og")) {
-      //  || url.startsWith("/404")
       continue;
     }
 
@@ -298,9 +217,10 @@ async function main() {
 
     const png = await generateImage({
       ...metadata,
-      url,
+      background,
+      logo,
       regularFont,
-      boldFont,
+      mediumFont,
     });
 
     const filename = `${slugify(url)}.png`;

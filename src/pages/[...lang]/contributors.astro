@@ -1,5 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
+import Arrow from "@/components/Arrow.astro";
+import SplitTitle from "@/components/SplitTitle.astro";
 
 const cacheHours = 6;
 import {
@@ -21,91 +23,36 @@ const lang = (
 const t = useTranslations(lang);
 ---
 
-<Layout
-  title="Contributeurs GitHub | SparksLyse"
-  description="Toutes les personnes qui contribuent aux dépôts publics de SparksLyse sur GitHub."
->
-  <main class="px-5 text-white sm:px-8">
-    <section class="mx-auto w-full max-w-7xl pb-24 pt-16 sm:pb-32 sm:pt-24">
-      <header class="border-b border-white/10 pb-10 sm:pb-14">
-        <p class="mb-4 text-xs uppercase tracking-[0.18em] text-[#e8ff9c]">
-          {t("contributors.sub")} / GitHub
+<Layout title={t("contributors.title")} description={t("contributors.desc")}>
+  <main class="wrap pb-20 md:pb-30">
+    <header class="flex flex-col gap-8 pt-10 pb-12 md:pt-16 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <SplitTitle as="h1" text={t("contributors.mainTitle")} class="t-title max-w-3xl" />
+        <p class="t-lead mt-4 max-w-xl" data-reveal style="--d:4">{t("contributors.subTitle")}</p>
+      </div>
+      <a href="https://github.com/SparksLyse-Community" target="_blank" rel="noreferrer" class="btn btn-primary w-fit shrink-0">
+        {t("contributors.seeGithub")} <Arrow out />
+      </a>
+    </header>
+
+    <div class="flex flex-col gap-5 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p id="contributor-count" class="font-medium tabular-nums">{t("contributors.loading")}</p>
+        <p id="cache-status" class="text-sm text-ink-mute" aria-live="polite">
+          {t("contributors.cacheStatus", { cacheHours })}
         </p>
-        <div class="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <h1
-              class="max-w-3xl text-4xl font-normal leading-tight sm:text-5xl"
-            >
-              {t("contributors.mainTitle")}
-            </h1>
-            <p
-              class="mt-5 max-w-2xl text-sm leading-7 text-white/55 sm:text-base"
-            >
-              {t("contributors.subTitle")}
-            </p>
-          </div>
-          <a
-            href="https://github.com/SparksLyse-Community"
-            target="_blank"
-            rel="noreferrer"
-            class="inline-flex min-h-11 w-fit items-center border border-white/20 px-4 text-sm text-white transition hover:border-[#e8ff9c]/60 hover:text-[#e8ff9c]"
-          >
-            {t("contributors.seeGithub")}
-            <span class="ml-2" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </header>
-
-      <div
-        class="flex flex-col gap-5 border-b border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <p id="contributor-count" class="text-sm text-white">
-            {t("contributors.loading")}
-          </p>
-          <p
-            id="cache-status"
-            class="mt-1 text-xs text-white/40"
-            aria-live="polite"
-          >
-            {t("contributors.cacheStatus", { cacheHours: cacheHours })}
-          </p>
-        </div>
-        <div class="flex flex-col gap-3 sm:flex-row">
-          <label class="sr-only" for="contributor-search"
-            >{t("contributors.search")}</label
-          >
-          <input
-            id="contributor-search"
-            type="search"
-            placeholder={t("contributors.search")}
-            autocomplete="off"
-            class="min-h-11 min-w-0 border border-white/15 bg-white/4 px-4 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#e8ff9c]/70 sm:w-64"
-          />
-          <button
-            id="refresh-contributors"
-            type="button"
-            class="min-h-11 border border-white/20 px-4 text-sm text-white transition hover:bg-white/10 disabled:cursor-wait disabled:opacity-50"
-          >
-            {t("comp_training.refresh")}
-          </button>
-        </div>
       </div>
-
-      <p
-        id="contributors-message"
-        class="py-8 text-sm text-white/60"
-        role="status"
-      >
-        {t("contributors.connectionAPI")}
-      </p>
-      <div
-        id="contributors-grid"
-        class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-        aria-label="Liste des contributeurs"
-      >
+      <div class="flex gap-2">
+        <label class="sr-only" for="contributor-search">{t("contributors.search")}</label>
+        <input id="contributor-search" type="search" placeholder={t("contributors.search")} autocomplete="off" class="field min-w-0 flex-1 sm:w-64" />
+        <button id="refresh-contributors" type="button" class="btn btn-secondary">{t("comp_training.refresh")}</button>
       </div>
-    </section>
+    </div>
+
+    <p id="contributors-message" class="flex items-center gap-3 py-10 text-ink-soft [&[hidden]]:hidden" role="status">
+      {t("contributors.connectionAPI")}
+    </p>
+    <div id="contributors-grid" class="mt-8 grid gap-x-12 md:grid-cols-2 lg:grid-cols-3" aria-label={t("contributors.list")}></div>
   </main>
   <div
     id="sparkslyse-config"
@@ -123,6 +70,7 @@ const t = useTranslations(lang);
     data-github-unavailable={t("contributors.githubUnavailable")}
     data-retry={t("contributors.retry")}
     data-impossible={t("contributors.impossible")}
+    data-artist={t("contributors.role")}
   >
   </div>
 </Layout>
@@ -194,7 +142,7 @@ const t = useTranslations(lang);
         profileUrl: null,
         contributions: 0,
         repositories: 0,
-        role: "Artiste du projet",
+        role: config.artist,
       },
     ];
 
@@ -306,7 +254,7 @@ const t = useTranslations(lang);
       for (const [index, contributor] of filtered.entries()) {
         const card = document.createElement("article");
         card.className =
-          "flex min-w-0 items-center gap-4 border border-white/10 bg-white/[0.025] p-4 transition hover:border-white/25";
+          "contributor flex min-w-0 items-center gap-4 border-b border-line py-4";
         card.style.animationDelay = `${Math.min(index, 12) * 35}ms`;
 
         const avatar = document.createElement("img");
@@ -316,7 +264,7 @@ const t = useTranslations(lang);
         avatar.width = 48;
         avatar.height = 48;
         avatar.className =
-          "h-12 w-12 shrink-0 rounded-full bg-white/10 object-cover";
+          "size-12 shrink-0 rounded-full bg-surface-strong object-cover";
 
         const details = document.createElement("div");
         details.className = "min-w-0 flex-1";
@@ -329,17 +277,17 @@ const t = useTranslations(lang);
           profile.target = "_blank";
           profile.rel = "noreferrer";
           profile.className =
-            "block truncate text-sm font-medium text-white transition hover:text-[#e8ff9c]";
+            "link max-w-full truncate py-0!";
         } else {
-          profile.className = "block truncate text-sm font-medium text-white";
+          profile.className = "block truncate font-medium";
         }
         profile.textContent = contributor.displayName ?? contributor.login;
 
         const contributionCount = document.createElement("p");
-        contributionCount.className = "mt-1 text-xs text-white/45";
+        contributionCount.className = "text-sm text-ink-mute tabular-nums";
         contributionCount.textContent =
           contributor.role ??
-          `${contributor.contributions.toLocaleString("fr-FR")} ${config.contributions} · ${contributor.repositories} ${config.repo}`;
+          `${contributor.contributions.toLocaleString(config.lang)} ${config.contributions} · ${contributor.repositories} ${config.repo}`;
 
         details.append(profile, contributionCount);
         card.append(avatar, details);
@@ -420,10 +368,8 @@ const t = useTranslations(lang);
           contributors = manualContributors;
           renderContributors();
           messageElement!.hidden = false;
-          messageElement!.textContent =
-            error instanceof Error
-              ? `${error.message} ${config.retry || "Try again in a few moments."}`
-              : config.impossible || "Unable to load GitHub contributors.";
+          messageElement!.textContent = `${config.impossible} ${config.retry}`;
+          console.error(error);
         }
       } finally {
         refreshButton!.disabled = false;
@@ -435,3 +381,20 @@ const t = useTranslations(lang);
     loadContributors();
   }
 </script>
+
+<style is:global>
+  .contributor {
+    animation: rise-in 480ms var(--ease) backwards;
+  }
+
+  .contributor img {
+    transition:
+      border-radius 420ms var(--ease),
+      transform 420ms var(--ease);
+  }
+
+  .contributor:hover img {
+    border-radius: 0.875rem;
+    transform: rotate(-4deg);
+  }
+</style>
