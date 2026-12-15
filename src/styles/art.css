@@ -1,0 +1,151 @@
+.art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.js .art [class^="art-"] {
+  animation-play-state: paused;
+}
+
+.js .art.is-live [class^="art-"] {
+  animation-play-state: running;
+}
+
+.art-breathe {
+  animation: art-breathe 7s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -1.1s);
+}
+
+.art-late {
+  animation-delay: -3.5s;
+}
+
+.art-spin {
+  animation: art-spin 80s linear infinite;
+}
+
+.art-turn {
+  animation: art-turn 18s ease-in-out infinite alternate;
+}
+
+.art-sway {
+  animation: art-turn 14s ease-in-out infinite alternate;
+}
+
+.art-near {
+  animation: art-near 8s ease-in-out infinite alternate;
+}
+
+.art-near.art-late {
+  animation-direction: alternate-reverse;
+  animation-delay: 0s;
+}
+
+.art-halo {
+  animation: art-halo 6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.35s);
+}
+
+.art-dust {
+  animation: art-dust 5s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.8s);
+}
+
+.art-float {
+  animation: art-float 7s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.9s);
+}
+
+.art-hop {
+  animation: art-hop 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.16s);
+}
+
+.art-pop {
+  animation: art-pop 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(var(--i, 0) * 0.14s);
+}
+
+.art-rain {
+  animation: art-rain 1.5s linear infinite;
+  animation-delay: calc(var(--i, 0) * -0.25s);
+}
+
+.art-drift {
+  animation: art-drift 11s ease-in-out infinite alternate;
+}
+
+.art-hand {
+  animation: art-spin 24s linear infinite;
+}
+
+.art-hand-slow {
+  animation: art-spin 288s linear infinite;
+}
+
+.art-link {
+  stroke-dasharray: 1;
+  animation: art-link 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.12s);
+}
+
+.art-ember {
+  animation: art-ember 4.5s ease-in-out infinite;
+}
+
+@keyframes art-breathe {
+  50% { transform: scale(1.06) rotate(3deg); }
+}
+@keyframes art-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes art-turn {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg) scale(1.03); }
+}
+@keyframes art-near {
+  from { transform: translateX(-6px) rotate(-4deg); }
+  to { transform: translateX(6px) rotate(4deg); }
+}
+@keyframes art-halo {
+  50% { transform: scale(1.06); opacity: 0.02; }
+}
+@keyframes art-dust {
+  50% { opacity: 0.1; }
+}
+@keyframes art-float {
+  50% { transform: translateY(-14px); }
+}
+@keyframes art-hop {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-12px); }
+}
+@keyframes art-pop {
+  0%, 24%, 100% { transform: scale(1); }
+  12% { transform: scale(1.22) rotate(45deg); }
+}
+@keyframes art-rain {
+  from { transform: translate(6px, -18px); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translate(-10px, 34px); opacity: 0; }
+}
+@keyframes art-drift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(18px); }
+}
+@keyframes art-link {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes art-ember {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  45% { opacity: 0.35; transform: scale(0.7); }
+  60% { opacity: 0.7; transform: scale(0.9); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art [class^="art-"] {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,24 @@
+---
+import Scene from "./art/Scene.astro";
+import SplitTitle from "./SplitTitle.astro";
+import type { SceneName } from "./art/scenes";
+
+interface Props {
+  title: string;
+  muted?: string;
+  text: string;
+  scene: SceneName;
+  label?: string;
+}
+
+const { title, muted, text, scene, label } = Astro.props;
+---
+
+<section class="wrap grid items-center gap-10 pt-10 pb-20 md:pt-16 lg:grid-cols-2 lg:gap-16">
+  <div>
+    <SplitTitle as="h1" text={title} muted={muted} class="t-title" />
+    <p class="t-lead mt-6 max-w-xl" data-reveal style="--d:4">{text}</p>
+    <div class="mt-8 flex flex-wrap gap-3" data-reveal style="--d:6"><slot /></div>
+  </div>
+  <Scene name={scene} label={label} class="aspect-4/3 rounded-3xl" />
+</section>

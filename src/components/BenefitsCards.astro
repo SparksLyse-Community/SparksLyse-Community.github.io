@@ -1,0 +1,38 @@
+---
+import { Activity, Code2, Cpu, MessageSquare, Puzzle, Users } from "lucide-react";
+import { useTranslations, type Lang } from "@/i18n/ui";
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+
+const benefits = [
+  { Icon: Code2, title: t("comp_benefits.benefits1"), text: t("comp_benefits.benefits1Text") },
+  { Icon: Cpu, title: t("comp_benefits.benefits2"), text: t("comp_benefits.benefits2Text") },
+  { Icon: Activity, title: t("comp_benefits.benefits3"), text: t("comp_benefits.benefits3Text") },
+  { Icon: MessageSquare, title: t("comp_benefits.benefits4"), text: t("comp_benefits.benefits4Text") },
+  { Icon: Puzzle, title: t("comp_benefits.benefits5"), text: t("comp_benefits.benefits5Text") },
+  { Icon: Users, title: t("comp_benefits.benefits6"), text: t("comp_benefits.benefits6Text") },
+];
+---
+
+<ul class="grid border-t border-line md:grid-cols-2 md:gap-x-12">
+  {benefits.map(({ Icon, title, text }, i) => (
+    <li class="benefit flex gap-5 border-b border-line py-7" data-reveal style={`--d:${i % 2}`}>
+      <Icon size={20} strokeWidth={1.5} className="benefit-icon mt-1 shrink-0 text-accent" aria-hidden="true" />
+      <div>
+        <h3 class="t-heading">{title}</h3>
+        <p class="mt-1.5 text-ink-soft">{text}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .benefit :global(.benefit-icon) {
+    transition: transform 420ms var(--ease);
+  }
+
+  .benefit:hover :global(.benefit-icon) {
+    transform: translateY(-3px) scale(1.12);
+  }
+</style>

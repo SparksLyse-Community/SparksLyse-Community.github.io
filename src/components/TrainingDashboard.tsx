@@ -1,19 +1,8 @@
-import { useEffect, useRef, useState } from "react";
-import { 
-  RefreshCw, 
-  Maximize2, 
-  Minimize2, 
-  Clock,
-  Zap, 
-  AlertCircle,
-  Play,
-  Pause,
-  TrendingDown,
-  Activity,
-  Hourglass
-} from "lucide-react";
-import Button from "./ui/Button";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { Maximize2, Minimize2, Pause, Play, RefreshCw } from "lucide-react";
 import { useTranslations, type Lang } from "@/i18n/ui";
+
+const API_URL = "https://marvideo.fr/lyseai-api/status.json";
 
 interface TrainingStatus {
   timestamp: number;
@@ -25,316 +14,327 @@ interface TrainingStatus {
   eta: string;
 }
 
-export default function TrainingDashboard({ lang } : { lang: Lang }) {
+export default function TrainingDashboard({ lang }: { lang: Lang }) {
   const t = useTranslations(lang);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [timestamp, setTimestamp] = useState<number>(Date.now());
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [refreshInterval, setRefreshInterval] = useState<number>(30); // in seconds
-  const [isPaused, setIsPaused] = useState(false);
-  const [countdown, setCountdown] = useState<number>(30);
+  const [history, setHistory] = useState<TrainingStatus[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [busy, setBusy] = useState(false);
+  const [interval, setRefreshInterval] = useState(30);
+  const [paused, setPaused] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  
-  const [statusData, setStatusData] = useState<TrainingStatus | null>(null);
-  const [historyData, setHistoryData] = useState<TrainingStatus[]>([]);
-  const [apiLoading, setApiLoading] = useState(false);
-  const [dataError, setDataError] = useState(false);
 
-  const fetchTrainingStatus = async () => {
-    setApiLoading(true);
-    setDataError(false);
+  const refresh = useCallback(async () => {
+    setBusy(true);
     try {
-      const res = await fetch("https://marvideo.fr/lyseai-api/status.json", { mode: 'cors' });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setHistoryData(data);
-          const latest = data[data.length - 1];
-          setStatusData(latest);
-        } else {
-          setDataError(true);
-          setHistoryData([]);
-          setStatusData(null);
-        }
-      } else {
-        setDataError(true);
-        setHistoryData([]);
-        setStatusData(null);
-      }
-    } catch (err) {
-      console.error("API fetch failed (CORS or network error):", err);
-      setDataError(true);
-      setHistoryData([]);
-      setStatusData(null);
+      const response = await fetch(API_URL, { mode: "cors" });
+      const data = response.ok ? await response.json() : null;
+      if (!Array.isArray(data) || data.length === 0) throw new Error(`Training API: ${response.status}`);
+      setHistory(data);
+      setState("ready");
+    } catch (error) {
+      console.error("Training API unavailable:", error);
+      setState((current) => (current === "ready" ? "ready" : "error"));
     } finally {
-      setApiLoading(false);
-      setTimestamp(Date.now());
+      setBusy(false);
     }
-  };
-
-  useEffect(() => {
-    fetchTrainingStatus();
   }, []);
 
   useEffect(() => {
-    if (isPaused) return;
-
-    const timer = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          triggerRefresh();
-          return refreshInterval;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [refreshInterval, isPaused]);
+    void refresh();
+  }, [refresh]);
 
   useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(!!document.fullscreenElement);
-    };
+    if (paused) return;
+    const timer = setInterval(() => !document.hidden && void refresh(), interval * 1000);
+    return () => clearInterval(timer);
+  }, [interval, paused, refresh]);
 
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
   }, []);
 
   const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch((err) => {
-        console.error("Error attempting to enable fullscreen:", err);
-      });
-    } else {
-      document.exitFullscreen?.().catch((err) => {
-        console.error("Error attempting to exit fullscreen:", err);
-      });
-    }
+    const action = document.fullscreenElement
+      ? document.exitFullscreen()
+      : containerRef.current?.requestFullscreen();
+    action?.catch((error) => console.error("Fullscreen unavailable:", error));
   };
 
-  const triggerRefresh = () => {
-    setIsRefreshing(true);
-    fetchTrainingStatus();
-    setTimeout(() => {
-      setIsRefreshing(false);
-    }, 800);
-    setCountdown(refreshInterval);
-  };
+  const latest = history.at(-1);
+  const done = latest?.completion.trim().startsWith("100") ?? false;
+  const known = (value?: string) => (value && value !== "N/A" ? value : undefined);
+  const lastSpeed = known(history.findLast((entry) => known(entry.tps))?.tps);
+  const localize = (value?: string) =>
+    value?.replace(/\d{1,3}(,\d{3})+/g, (n) => Number(n.replaceAll(",", "")).toLocaleString(lang));
+  const date = latest
+    ? new Date(latest.timestamp * 1000).toLocaleString(lang, { dateStyle: "long", timeStyle: "short" })
+    : "—";
 
-  const handleManualRefresh = () => {
-    triggerRefresh();
-  };
-
-  const allLosses = historyData.map(d => Number(d.loss) || 0);
-  const losses = allLosses.slice(-50);
-  const minLoss = losses.length > 0 ? Math.min(...losses) : 0;
-  const maxLoss = losses.length > 0 ? Math.max(...losses) : 1;
-  const lossRange = maxLoss - minLoss || 0.001;
-
-  const width = 1000;
-  const height = 320;
-  const paddingX = 40;
-  const paddingY = 40;
-
-  const points = losses.map((loss, i) => {
-    const x = paddingX + (i / (losses.length > 1 ? losses.length - 1 : 1)) * (width - 2 * paddingX);
-    const y = height - paddingY - ((loss - minLoss) / lossRange) * (height - 2 * paddingY);
-    return `${x},${y}`;
-  }).join(" ");
-
-  const polygonPoints = losses.length > 0 ? `${paddingX},${height - paddingY} ${points} ${width - paddingX},${height - paddingY}` : "";
+  const iconButton =
+    "btn btn-secondary size-11 p-0! aria-pressed:bg-surface-strong";
 
   return (
-    <div 
-      ref={containerRef}
-      className={`w-full font-sans transition-all duration-300 ${isFullscreen ? "bg-[#0a0a0a] p-4 sm:p-8 overflow-y-auto flex flex-col h-screen" : ""}`}
-    >
-      <div className="mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
-          <div className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white/75 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
-          </div>
-          <div>
-            <h2 className="text-xl font-normal text-white flex items-center gap-3">
-              SparksLyse
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80 border border-white/20">
-                {statusData ? statusData.type : (dataError ? t("apiError") : t("active"))}
-              </span>
-            </h2>
-            <p className="text-sm text-white/45 mt-1">
-              {t("comp_training.telemetry")}
-            </p>
-          </div>
+    <div ref={containerRef} className={isFullscreen ? "h-screen overflow-y-auto bg-page p-5 md:p-10" : ""}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-[15px] text-ink-mute">{t("comp_training.telemetry")}</p>
+          <p className="text-lg font-medium">{date}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-xs text-white/60">
-            <Clock className="w-3.5 h-3.5 opacity-50" />
-            <select 
-              value={refreshInterval}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                setRefreshInterval(val);
-                setCountdown(val);
-              }}
-              className="bg-transparent text-white focus:outline-none cursor-pointer"
-            >
-              <option value={15} className="bg-[#141414]">15s</option>
-              <option value={30} className="bg-[#141414]">30s</option>
-              <option value={60} className="bg-[#141414]">1m</option>
-            </select>
-          </div>
-
-          <button
-            onClick={() => setIsPaused(!isPaused)}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${
-              isPaused 
-                ? "bg-white/20 border-white/40 text-white" 
-                : "bg-white/5 border-white/10 text-white/60 hover:text-white"
-            }`}
-            title={isPaused ? t("comp_training.resume"): t("comp_training.pause")}
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={interval}
+            onChange={(event) => setRefreshInterval(Number(event.target.value))}
+            aria-label={t("comp_training.interval")}
+            className="field"
           >
-            {isPaused ? <Play className="w-4 h-4 fill-current" /> : <Pause className="w-4 h-4 fill-current" />}
+            <option value={15}>15 s</option>
+            <option value={30}>30 s</option>
+            <option value={60}>1 min</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setPaused(!paused)}
+            aria-label={paused ? t("comp_training.resume") : t("comp_training.pause")}
+            title={paused ? t("comp_training.resume") : t("comp_training.pause")}
+            className={iconButton}
+          >
+            {paused ? <Play size={18} strokeWidth={1.5} /> : <Pause size={18} strokeWidth={1.5} />}
           </button>
-
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={handleManualRefresh}
-            disabled={isRefreshing || apiLoading}
-            className="min-h-10! px-5 bg-white text-black border-0 hover:opacity-90 font-medium"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-2 ${isRefreshing || apiLoading ? "animate-spin" : ""}`} />
-            {t("comp_training.refresh")}
-          </Button>
-
           <button
+            type="button"
             onClick={toggleFullscreen}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-white transition-all"
+            aria-label={t("comp_training.fullscreen")}
+            title={t("comp_training.fullscreen")}
+            className={iconButton}
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? <Minimize2 size={18} strokeWidth={1.5} /> : <Maximize2 size={18} strokeWidth={1.5} />}
+          </button>
+          <button type="button" onClick={() => void refresh()} disabled={busy} className="btn btn-primary">
+            <RefreshCw size={16} strokeWidth={1.75} className={busy ? "animate-spin" : ""} />
+            {t("comp_training.refresh")}
           </button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          <MetricBox 
-            label={t("comp_training.loss")}
-            value={statusData ? statusData.loss.toString() : "—"} 
-            icon={<TrendingDown className="w-4 h-4" />}
-            sub={statusData ? `${t("comp_training.lossSub")}: ${statusData.type}` : (dataError ? t("apiError") : t("onHold"))}
-          />
-          <MetricBox 
-            label={t("comp_training.progression")}
-            value={statusData ? statusData.completion : "—"} 
-            icon={<Activity className="w-4 h-4" />}
-            sub={statusData ? statusData.epoch : (dataError ? t("apiError") : t("onHold"))}
-          />
-          <MetricBox 
-            label={t("comp_training.speed")}
-            value={statusData ? `${statusData.tps} t/s` : "—"} 
-            icon={<Zap className="w-4 h-4" />}
-            sub={t("comp_training.speedSub")}
-          />
-          <MetricBox 
-            label={t("comp_training.estimation")} 
-            value={statusData ? statusData.eta : "—"} 
-            icon={<Hourglass className="w-4 h-4" />}
-            sub={t("comp_training.estimationSub")}
-          />
-        </div>
+      <dl className="grid grid-cols-2 border-y border-line lg:grid-cols-4">
+        <Metric
+          label={t("comp_training.loss")}
+          value={latest ? <Rolling value={Number(latest.loss)} lang={lang} /> : "—"}
+          sub={latest ? `${t("comp_training.lossSub")}${lang === "fr" ? "\u00a0:" : ":"} ${latest.type}` : " "}
+        />
+        <Metric
+          label={t("comp_training.progression")}
+          value={done ? t("comp_training.done") : (localize(latest?.completion.match(/\(([^)]+)\)/)?.[1] ?? latest?.completion) ?? "—")}
+          sub={latest ? `${t("comp_training.epoch")} ${latest.epoch}` : " "}
+        />
+        <Metric label={t("comp_training.speed")} value={localize(lastSpeed) ?? "—"} sub={t("comp_training.speedSub")} />
+        <Metric
+          label={t("comp_training.estimation")}
+          value={done ? t("comp_training.done") : (known(latest?.eta) ?? "—")}
+          sub={t("comp_training.estimationSub")}
+        />
+      </dl>
 
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between px-2">
-            <span className="text-[10px] uppercase tracking-[0.2em] text-white/45 font-medium">{t("comp_training.stats.title")}</span>
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] text-white/40">{historyData.length} {t("comp_training.stats.allPoints")}</span>
-              <div className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[9px] uppercase tracking-widest text-white/60">
-                {t("comp_training.stats.liveFeed")} • {new Date(timestamp).toLocaleTimeString(lang)}
-              </div>
-              {isRefreshing && (
-                <div className="px-3 py-1 rounded-full bg-white text-black text-[9px] uppercase tracking-widest font-bold">
-                  {t("comp_training.stats.sync")}
-                </div>
-              )}
-            </div>
+      <div className="mt-10 min-h-100">
+        {state === "ready" ? (
+          <LossChart history={history} lang={lang} />
+        ) : (
+          <div className="flex min-h-100 flex-col items-center justify-center gap-3 rounded-3xl bg-surface px-6 text-center" role="status">
+            <span className={`spark size-6! ${state === "loading" ? "spark-live" : "text-ink-mute"}`} aria-hidden="true" />
+            <p className="font-medium">{state === "loading" ? t("comp_training.stats.loading") : t("comp_training.stats.error")}</p>
+            {state === "error" && <p className="max-w-sm text-ink-soft">{t("comp_training.stats.errorSub")}</p>}
           </div>
-          <div className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-white/2.5 backdrop-blur-sm p-6 flex flex-col items-center justify-center min-h-90">
-            {apiLoading && losses.length === 0 ? (
-              <div className="flex flex-col items-center text-center gap-4 py-20">
-                <RefreshCw className="w-6 h-6 text-white/40 animate-spin" />
-                <p className="text-xs text-white/40">{t("comp_training.stats.loading")}</p>
-              </div>
-            ) : dataError || losses.length === 0 ? (
-              <div className="flex flex-col items-center text-center gap-4 py-20 px-4 max-w-md">
-                <AlertCircle className="w-8 h-8 text-amber-400/80" />
-                <div>
-                  <p className="text-sm font-medium text-white mb-1">{t("comp_training.stats.error")}</p>
-                  <p className="text-xs text-white/50 leading-relaxed">
-                    {t("comp_training.stats.errorSub")}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <div className="w-full flex flex-col items-center">
-                <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="w-full h-72 overflow-visible">
-                  <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} stroke="rgba(255,255,255,0.08)" strokeDasharray="4 4" />
-                  <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} stroke="rgba(255,255,255,0.08)" strokeDasharray="4 4" />
-                  <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} stroke="rgba(255,255,255,0.15)" />
-                  <defs>
-                    <linearGradient id="lossGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="rgba(255, 255, 255, 0.25)" />
-                      <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
-                    </linearGradient>
-                  </defs>
-                  
-                  {losses.length > 1 && (
-                    <>
-                      <polygon 
-                        points={polygonPoints} 
-                        fill="url(#lossGradient)" 
-                      />
-                      <polyline
-                        fill="none"
-                        stroke="#ffffff"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        points={points}
-                      />
-                    </>
-                  )}
-                </svg>
-                <div className="w-full flex items-center justify-between text-[11px] text-white/50 mt-6 px-2 font-mono">
-                  <span>{t("comp_training.stats.min")}: {minLoss.toFixed(4)}</span>
-                  <span className="text-white/80 font-medium">{t("comp_training.stats.actual")}: {losses[losses.length - 1]?.toFixed(4) || "—"}</span>
-                  <span>{t("comp_training.stats.max")}: {maxLoss.toFixed(4)}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
 }
 
-function MetricBox({ label, value, icon, sub }: { label: string, value: string, icon: React.ReactNode, sub: string }) {
+function Metric({ label, value, sub }: { label: string; value: React.ReactNode; sub: string }) {
   return (
-    <div className="p-5 rounded-xl border border-white/10 bg-white/5 flex flex-col justify-between">
-      <div className="flex items-start justify-between">
-        <span className="text-[10px] uppercase tracking-wider text-white/40">{label}</span>
-        <span className="text-white/40">{icon}</span>
-      </div>
-      <div className="mt-4">
-        <div className="text-2xl font-light text-white">{value}</div>
-        <div className="text-[10px] text-white/30 mt-1">{sub}</div>
-      </div>
+    <div className="border-line py-5 pr-4 not-first:border-l not-first:pl-5 max-lg:nth-3:border-l-0 max-lg:nth-3:pl-0 max-lg:nth-[n+3]:border-t lg:not-first:pl-8">
+      <dt className="text-[15px] text-ink-mute">{label}</dt>
+      <dd>
+        <span className="mt-2 block text-[1.75rem] leading-tight font-medium tracking-tight tabular-nums">{value}</span>
+        <span className="mt-1 block text-sm text-ink-mute">{sub}</span>
+      </dd>
     </div>
+  );
+}
+
+function Rolling({ value, lang }: { value: number; lang: Lang }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value * 1.6);
+
+  useEffect(() => {
+    const start = from.current;
+    from.current = value;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setShown(value);
+    const begin = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const k = Math.min(1, Math.max(0, (now - begin) / 900));
+      setShown(start + (value - start) * (1 - (1 - k) ** 4));
+      if (k < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <>{shown.toLocaleString(lang, { minimumFractionDigits: 3, maximumFractionDigits: 3 })}</>;
+}
+
+const H = 360;
+const PAD = { top: 12, right: 12, bottom: 32, left: 44 };
+
+function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang }) {
+  const t = useTranslations(lang);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [hover, setHover] = useState<number | null>(null);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    if (boxRef.current) observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const { losses, smooth, ticks, low, high } = useMemo(() => {
+    const losses = history.map((entry) => Number(entry.loss) || 0);
+    let mean = losses[0];
+    const smooth = losses.map((loss) => (mean = mean * 0.94 + loss * 0.06));
+    const min = Math.min(...losses);
+    const max = Math.max(...losses);
+    const step = [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 5].find((s) => (max - min) / s <= 5) ?? 10;
+    const low = Math.floor(min / step) * step;
+    const high = Math.max(Math.ceil(max / step) * step, low + step);
+    const ticks = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step);
+    return { losses, smooth, ticks, low, high };
+  }, [history]);
+
+  const last = losses.length - 1;
+  const x = (i: number) => PAD.left + (last ? i / last : 0) * (width - PAD.left - PAD.right);
+  const y = (v: number) => PAD.top + (1 - (v - low) / (high - low)) * (H - PAD.top - PAD.bottom);
+  const line = (values: number[]) => values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+  const number = (v: number, digits = 3) =>
+    v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const time = (i: number) =>
+    new Date(history[i].timestamp * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+
+  const onMove = (event: PointerEvent<SVGSVGElement>) => {
+    const left = event.currentTarget.getBoundingClientRect().left;
+    const ratio = (event.clientX - left - PAD.left) / (width - PAD.left - PAD.right);
+    setHover(Math.min(last, Math.max(0, Math.round(ratio * last))));
+  };
+
+  const sample = Array.from({ length: Math.min(12, losses.length) }, (_, i, all = Math.min(12, losses.length)) =>
+    all === 1 ? 0 : Math.round((i / (all - 1)) * last),
+  );
+  const minimum = Math.min(...losses);
+
+  return (
+    <figure>
+      <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h2 className="t-heading">{t("comp_training.stats.title")}</h2>
+        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
+          <li className="flex items-center gap-2">
+            <span className="h-0.5 w-4 rounded-full bg-accent" aria-hidden="true" />
+            {t("comp_training.stats.smooth")}
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="h-0.5 w-4 rounded-full bg-ink-mute opacity-50" aria-hidden="true" />
+            {losses.length} {t("comp_training.stats.allPoints")}
+          </li>
+        </ul>
+      </figcaption>
+
+      <div ref={boxRef} className="relative" style={{ height: H }}>
+        {width > 0 && (
+          <svg
+            width={width}
+            height={H}
+            role="img"
+            aria-label={t("comp_training.stats.chartLabel", { start: number(losses[0]), end: number(losses[last]) })}
+            className="block touch-pan-y"
+            onPointerMove={onMove}
+            onPointerLeave={() => setHover(null)}
+          >
+            {ticks.map((tick) => (
+              <g key={tick}>
+                <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} stroke="var(--line)" />
+                <text x={PAD.left - 10} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-ink-mute text-xs tabular-nums">
+                  {number(tick, 1)}
+                </text>
+              </g>
+            ))}
+            <text x={PAD.left} y={H - 8} className="fill-ink-mute text-xs tabular-nums">{time(0)}</text>
+            <text x={width - PAD.right} y={H - 8} textAnchor="end" className="fill-ink-mute text-xs tabular-nums">{time(last)}</text>
+
+            <path d={line(losses)} fill="none" stroke="var(--ink-mute)" strokeWidth={1} opacity={0.38} className="chart-raw" />
+            <path d={line(smooth)} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" pathLength={1} className="chart-line" />
+
+            {hover === null ? (
+              <circle cx={x(last)} cy={y(smooth[last])} r={5} fill="var(--accent)" stroke="var(--page)" strokeWidth={2} className="chart-raw" />
+            ) : (
+              <>
+                <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={H - PAD.bottom} stroke="var(--line-strong)" />
+                <circle cx={x(hover)} cy={y(losses[hover])} r={4} fill="var(--ink-mute)" stroke="var(--page)" strokeWidth={2} />
+                <circle cx={x(hover)} cy={y(smooth[hover])} r={5} fill="var(--accent)" stroke="var(--page)" strokeWidth={2} />
+              </>
+            )}
+          </svg>
+        )}
+        {hover !== null && (
+          <div
+            className="pointer-events-none absolute top-3 rounded-xl border border-line bg-page px-3.5 py-2.5 text-sm whitespace-nowrap shadow-(--shadow-float)"
+            style={x(hover) > width / 2 ? { right: width - x(hover) + 14 } : { left: x(hover) + 14 }}
+          >
+            <p className="text-ink-mute tabular-nums">{time(hover)}</p>
+            <p className="mt-1 tabular-nums"><strong className="font-medium">{number(losses[hover])}</strong> <span className="text-ink-mute">{t("comp_training.loss")}</span></p>
+            <p className="tabular-nums"><strong className="font-medium">{number(smooth[hover])}</strong> <span className="text-ink-mute">{t("comp_training.stats.smooth")}</span></p>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-3 text-[15px]">
+        <p className="flex flex-wrap gap-x-6 gap-y-1 text-ink-mute tabular-nums">
+          <span>{t("comp_training.stats.start")} <span className="text-ink">{number(losses[0])}</span></span>
+          <span>{t("comp_training.stats.min")} <span className="text-ink">{number(minimum)}</span></span>
+          <span>{t("comp_training.stats.actual")} <span className="text-ink">{number(losses[last])}</span></span>
+        </p>
+        <details className="max-sm:w-full">
+          <summary className="w-fit text-ink-soft transition-colors hover:text-ink sm:ml-auto">{t("comp_training.stats.table")}</summary>
+          <table className="mt-3 w-full text-left tabular-nums sm:w-96">
+            <thead className="text-sm text-ink-mute">
+              <tr className="border-b border-line">
+                <th className="py-2 font-normal">{t("comp_training.stats.reading")}</th>
+                <th className="py-2 font-normal">{t("comp_training.epoch")}</th>
+                <th className="py-2 text-right font-normal">{t("comp_training.loss")}</th>
+                <th className="py-2 text-right font-normal">{t("comp_training.stats.smooth")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sample.map((i) => (
+                <tr key={i} className="border-b border-line">
+                  <td className="py-2">{i + 1}</td>
+                  <td className="py-2">{history[i].epoch}</td>
+                  <td className="py-2 text-right">{number(losses[i])}</td>
+                  <td className="py-2 text-right">{number(smooth[i])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      </div>
+
+      <style>{`
+        .chart-line { stroke-dasharray: 1; animation: chart-draw 1800ms var(--ease) both; }
+        .chart-raw { animation: chart-fade 900ms var(--ease) 500ms both; }
+        @keyframes chart-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @keyframes chart-fade { from { opacity: 0; } }
+      `}</style>
+    </figure>
   );
 }
