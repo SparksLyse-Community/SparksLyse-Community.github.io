@@ -14,7 +14,7 @@ export const team: Member[] = [
     image: "https://avatars.githubusercontent.com/u/257786487?v=4",
     link: "https://github.com/Juste1dev",
     role: { fr: "Grand patron", en: "Big boss" },
-    text: { fr: "Entraîne les modèles.", en: "Trains the models." },
+    text: { fr: "Juste le big boss en fait", en: "Just the big boss in fact" },
   },
   {
     username: "Marvideo",
@@ -41,20 +41,6 @@ export const team: Member[] = [
     image: "https://avatars.githubusercontent.com/u/216586172?v=4",
     link: "https://github.com/pauledithz",
     role: { fr: "Référent visuel", en: "Visual lead" },
-    text: { fr: "Contribue au site.", en: "Contributes to the site." },
-  },
-  {
-    username: "Arthur Guerrier",
-    image: "https://avatars.githubusercontent.com/u/181774290?v=4",
-    link: "https://github.com/ArthurGuerrier",
-    role: { fr: "Site web", en: "Website" },
-    text: { fr: "Contribue au site.", en: "Contributes to the site." },
-  },
-  {
-    username: "22Parcival",
-    image: "https://avatars.githubusercontent.com/u/241494785?v=4",
-    link: "https://github.com/22Parcival",
-    role: { fr: "Site web", en: "Website" },
     text: { fr: "Contribue au site.", en: "Contributes to the site." },
   },
   {
