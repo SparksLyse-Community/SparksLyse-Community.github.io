@@ -147,6 +147,10 @@ const t = useTranslations(lang);
         <div class="composer-hint">
           <span>{t("chat.composerHint")}</span>
 
+          <button class="clear-btn" id="snow-btn" type="button" hidden aria-pressed="false">
+            ❄ Neige : OFF
+          </button>
+
           <button class="clear-btn" id="clear-btn" type="button">
             {t("chat.removeConv")}
           </button>
@@ -929,7 +933,7 @@ const t = useTranslations(lang);
     }
 
     function bindEvents(): void {
-      const { form, input, clearButton } = elements as Elements;
+      const { form, input, clearButton, messages } = elements as Elements;
 
       form.addEventListener("submit", handleSubmit);
 
@@ -941,12 +945,268 @@ const t = useTranslations(lang);
       input.addEventListener("keydown", handleInputKeydown);
 
       clearButton.addEventListener("click", clearConversation);
+
+      messages.addEventListener("pointermove", (event: PointerEvent) => {
+        const bubble = (event.target as HTMLElement | null)?.closest<HTMLElement>(".msg-bubble");
+        if (!bubble) return;
+        const rect = bubble.getBoundingClientRect();
+        bubble.style.setProperty("--mouse-x", `${event.clientX - rect.left}px`);
+        bubble.style.setProperty("--mouse-y", `${event.clientY - rect.top}px`);
+      });
+    }
+
+    function initDecemberSnow(): void {
+      if (new Date().getMonth() !== 11) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const snowBtn = document.getElementById("snow-btn") as HTMLButtonElement | null;
+      let enabled = false;
+      if (snowBtn) {
+        snowBtn.hidden = false;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("aria-hidden", "true");
+      Object.assign(canvas.style, {
+        position: "fixed",
+        inset: "0",
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+        zIndex: "50",
+      });
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      let width = 0;
+      let height = 0;
+
+      function resize(): void {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener("resize", resize);
+
+      interface Flake {
+        x: number;
+        y: number;
+        r: number;
+        vy: number;
+        vx: number;
+        swayAmp: number;
+        swayFreq: number;
+        phase: number;
+        alpha: number;
+        settledEl: HTMLElement | null;
+        offsetX: number;
+        offsetY: number;
+        life: number;
+      }
+
+      const flakes: Flake[] = [];
+      const MAX_FLAKES = 160;
+      let lastSpawn = 0;
+
+      const BANK_BINS = 80;
+      let snowBanks = new WeakMap<HTMLElement, Float32Array>();
+
+      function addSnowToBank(el: HTMLElement, normX: number, amount: number): void {
+        let bank = snowBanks.get(el);
+        if (!bank) {
+          bank = new Float32Array(BANK_BINS);
+          snowBanks.set(el, bank);
+        }
+        const center = Math.max(0, Math.min(BANK_BINS - 1, Math.floor(normX * BANK_BINS)));
+        for (let d = -3; d <= 3; d += 1) {
+          const idx = center + d;
+          if (idx < 0 || idx >= BANK_BINS) continue;
+          const weight = Math.exp(-(d * d) / 3.5);
+          bank[idx] = Math.min(11, bank[idx] + amount * weight);
+        }
+      }
+
+      document.addEventListener("pointermove", (event: PointerEvent) => {
+        if (!enabled) return;
+        const now = performance.now();
+        if (now - lastSpawn < 20) return;
+        lastSpawn = now;
+
+        const spawnCount = 1 + Math.floor(Math.random() * 2);
+        for (let i = 0; i < spawnCount; i += 1) {
+          if (flakes.length >= MAX_FLAKES) flakes.shift();
+          const r = 1.4 + Math.random() * 3.2;
+          flakes.push({
+            x: event.clientX + (Math.random() - 0.5) * 18,
+            y: event.clientY + (Math.random() - 0.5) * 8,
+            r,
+            vy: 0.55 + (r / 4.6) * 1.15 + Math.random() * 0.35,
+            vx: (Math.random() - 0.5) * 0.25,
+            swayAmp: 0.25 + Math.random() * 0.65,
+            swayFreq: 0.02 + Math.random() * 0.03,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.45 + Math.random() * 0.45,
+            settledEl: null,
+            offsetX: 0,
+            offsetY: 0,
+            life: 260,
+          });
+        }
+      });
+
+      snowBtn?.addEventListener("click", () => {
+        enabled = !enabled;
+        snowBtn.setAttribute("aria-pressed", String(enabled));
+        snowBtn.textContent = enabled ? "❄ Neige : ON" : "❄ Neige : OFF";
+        if (!enabled) {
+          flakes.length = 0;
+          snowBanks = new WeakMap<HTMLElement, Float32Array>();
+          ctx!.clearRect(0, 0, width, height);
+        }
+      });
+
+      let tick = 0;
+      function frame(): void {
+        tick += 1;
+        ctx!.clearRect(0, 0, width, height);
+
+        if (enabled && flakes.length > 0) {
+          const targets = Array.from(document.querySelectorAll<HTMLElement>(".msg-bubble, .composer-card"));
+          const rects = targets.map((el) => ({ el, rect: el.getBoundingClientRect() }));
+
+          for (let i = flakes.length - 1; i >= 0; i -= 1) {
+            const f = flakes[i];
+
+            if (f.settledEl) {
+              if (!f.settledEl.isConnected) {
+                flakes.splice(i, 1);
+                continue;
+              }
+              const rect = f.settledEl.getBoundingClientRect();
+              f.x = rect.left + f.offsetX;
+              f.y = rect.top + f.offsetY;
+              f.life -= 1;
+              if (f.life <= 0) {
+                flakes.splice(i, 1);
+                continue;
+              }
+            } else {
+              f.y += f.vy;
+              f.x += f.vx + Math.sin(tick * f.swayFreq + f.phase) * f.swayAmp;
+
+              for (const { el, rect } of rects) {
+                if (
+                  f.x >= rect.left + 10 &&
+                  f.x <= rect.right - 10 &&
+                  f.y >= rect.top - f.r &&
+                  f.y <= rect.top + 6
+                ) {
+                  f.settledEl = el;
+                  f.offsetX = f.x - rect.left;
+                  f.offsetY = -f.r * 0.25;
+                  addSnowToBank(el, (f.x - rect.left) / Math.max(1, rect.width), f.r * 0.45);
+                  break;
+                }
+              }
+
+              if (!f.settledEl && f.y > height + f.r) {
+                flakes.splice(i, 1);
+                continue;
+              }
+            }
+
+            const fade = f.settledEl ? Math.min(1, f.life / 60) : 1;
+            const msgRect = elements.messages?.getBoundingClientRect();
+            if (
+              f.settledEl?.classList.contains("msg-bubble") &&
+              msgRect &&
+              (f.y < msgRect.top || f.y > msgRect.bottom)
+            ) {
+              continue;
+            }
+            const a = f.alpha * fade;
+            const grad = ctx!.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${a})`);
+            grad.addColorStop(0.55, `rgba(255, 255, 255, ${a * 0.65})`);
+            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+            ctx!.beginPath();
+            ctx!.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx!.fillStyle = grad;
+            ctx!.fill();
+          }
+        }
+
+        if (enabled) {
+          const msgContainer = elements.messages;
+          const msgRect = msgContainer?.getBoundingClientRect();
+          const bankTargets = document.querySelectorAll<HTMLElement>(".msg-bubble, .composer-card");
+
+          for (const el of bankTargets) {
+            const bank = snowBanks.get(el);
+            if (!bank) continue;
+
+            const rect = el.getBoundingClientRect();
+            const isBubble = el.classList.contains("msg-bubble");
+
+            if (isBubble && msgRect) {
+              if (rect.bottom < msgRect.top || rect.top - 14 > msgRect.bottom) continue;
+              ctx!.save();
+              ctx!.beginPath();
+              ctx!.rect(msgRect.left, msgRect.top, msgRect.width, msgRect.height);
+              ctx!.clip();
+            }
+
+            const padX = 14;
+            const usableW = Math.max(1, rect.width - padX * 2);
+            const step = usableW / (BANK_BINS - 1);
+
+            ctx!.beginPath();
+            ctx!.moveTo(rect.left + padX, rect.top + 1);
+            for (let i = 0; i < BANK_BINS; i += 1) {
+              const x = rect.left + padX + i * step;
+              const y = rect.top + 1 - bank[i];
+              if (i === 0) {
+                ctx!.lineTo(x, y);
+              } else {
+                const prevX = rect.left + padX + (i - 1) * step;
+                const prevY = rect.top + 1 - bank[i - 1];
+                ctx!.quadraticCurveTo(prevX, prevY, (prevX + x) * 0.5, (prevY + y) * 0.5);
+              }
+            }
+            ctx!.lineTo(rect.right - padX, rect.top + 1);
+            ctx!.closePath();
+
+            const bankGrad = ctx!.createLinearGradient(0, rect.top - 12, 0, rect.top + 2);
+            bankGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+            bankGrad.addColorStop(1, "rgba(235, 242, 255, 0.78)");
+            ctx!.fillStyle = bankGrad;
+            ctx!.fill();
+
+            if (isBubble && msgRect) {
+              ctx!.restore();
+            }
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
     }
 
     async function init(): Promise<void> {
       Object.assign(elements, getElements());
 
       bindEvents();
+      initDecemberSnow();
 
       addWelcomeMessage();
 
