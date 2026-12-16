@@ -1,5 +1,7 @@
 # Site web de SparksLyse
 
+![Gif SparksLyse](./public/sparkslyse-gif.gif)
+
 Le site de [SparksLyse](https://sparkslyse.tech/), une communauté qui entraîne son propre modèle de langage en français, de zéro. Vous y trouvez la présentation du projet, un chat pour essayer le modèle, la courbe d'entraînement et le blog.
 
 Le site est statique, en français et en anglais. GitHub Pages l'héberge.
