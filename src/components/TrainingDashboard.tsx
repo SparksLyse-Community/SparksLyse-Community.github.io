@@ -221,10 +221,6 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
 
-  if (history.length === 0) {
-    return <p className="text-sm text-ink-mute">{t("comp_training.stats.errorSub")}</p>;
-  }
-
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
     if (boxRef.current) observer.observe(boxRef.current);
@@ -243,6 +239,10 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
     const ticks = Array.from({ length: Math.round((high - low) / step) + 1 }, (_, i) => low + i * step);
     return { losses, smooth, ticks, low, high };
   }, [history]);
+
+  if (history.length === 0) {
+    return <p className="text-sm text-ink-mute">{t("comp_training.stats.errorSub")}</p>;
+  }
 
   const last = losses.length - 1;
   const x = (i: number) => PAD.left + (last ? i / last : 0) * (width - PAD.left - PAD.right);
