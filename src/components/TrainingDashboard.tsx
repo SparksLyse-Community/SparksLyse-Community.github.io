@@ -42,25 +42,21 @@ export default function TrainingDashboard({ lang }: { lang: Lang }) {
     }
   }, []);
 
+  // The sample is independent of the training data: it must not touch `state` or `busy`,
+  // otherwise the chart can be marked "ready" before status.json has arrived.
   const refreshSample = useCallback(async () => {
-    setBusy(true);
     try {
       const response = await fetch(SAMPLE_URL, { mode: "cors" });
-      const data = response.ok ? await response.text() : null;
-      setSample(data ?? "—");
-      setState("ready");
+      if (response.ok) setSample(await response.text());
     } catch (error) {
       console.error("Sample API unavailable:", error);
-      setState((current) => (current === "ready" ? "ready" : "error"));
-    } finally {
-      setBusy(false);
     }
   }, []);
 
   useEffect(() => {
     void refresh();
-    void refreshSample()
-  }, [refresh]);
+    void refreshSample();
+  }, [refresh, refreshSample]);
 
   useEffect(() => {
     if (paused) return;
@@ -221,11 +217,14 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
 
+  const empty = history.length === 0;
+
+  // Re-run when the chart box appears: it is not rendered while `history` is empty.
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
     if (boxRef.current) observer.observe(boxRef.current);
     return () => observer.disconnect();
-  }, []);
+  }, [empty]);
 
   const { losses, smooth, ticks, low, high } = useMemo(() => {
     const losses = history.map((entry) => Number(entry.loss) || 0);
@@ -240,7 +239,7 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
     return { losses, smooth, ticks, low, high };
   }, [history]);
 
-  if (history.length === 0) {
+  if (empty) {
     return <p className="text-sm text-ink-mute">{t("comp_training.stats.errorSub")}</p>;
   }
 
