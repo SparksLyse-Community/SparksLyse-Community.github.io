@@ -3,6 +3,7 @@ import { Maximize2, Minimize2, Pause, Play, RefreshCw } from "lucide-react";
 import { useTranslations, type Lang } from "@/i18n/ui";
 
 const API_URL = "https://marvideo.fr/lyseai-api/status.json";
+const SAMPLE_URL = "https://marvideo.fr/lyseai-api/sample.txt";
 
 interface TrainingStatus {
   timestamp: number;
@@ -19,6 +20,7 @@ export default function TrainingDashboard({ lang }: { lang: Lang }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [history, setHistory] = useState<TrainingStatus[]>([]);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const [sample, setSample] = useState<string>("—");
   const [busy, setBusy] = useState(false);
   const [interval, setRefreshInterval] = useState(30);
   const [paused, setPaused] = useState(false);
@@ -40,8 +42,24 @@ export default function TrainingDashboard({ lang }: { lang: Lang }) {
     }
   }, []);
 
+  const refreshSample = useCallback(async () => {
+    setBusy(true);
+    try {
+      const response = await fetch(SAMPLE_URL, { mode: "cors" });
+      const data = response.ok ? await response.text() : null;
+      setSample(data ?? "—");
+      setState("ready");
+    } catch (error) {
+      console.error("Sample API unavailable:", error);
+      setState((current) => (current === "ready" ? "ready" : "error"));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   useEffect(() => {
     void refresh();
+    void refreshSample()
   }, [refresh]);
 
   useEffect(() => {
@@ -139,6 +157,14 @@ export default function TrainingDashboard({ lang }: { lang: Lang }) {
         />
       </dl>
 
+      <dl className="grid border-y border-line">
+        <Metric
+          label={t("comp_training.sample")}
+          value={`La ville de paris est ${sample}`}
+          sub={""}
+        />
+      </dl>
+
       <div className="mt-10 min-h-100">
         {state === "ready" ? (
           <LossChart history={history} lang={lang} />
@@ -195,6 +221,10 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
 
+  if (history.length === 0) {
+    return <p className="text-sm text-ink-mute">{t("comp_training.stats.errorSub")}</p>;
+  }
+
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
     if (boxRef.current) observer.observe(boxRef.current);
@@ -218,10 +248,15 @@ function LossChart({ history, lang }: { history: TrainingStatus[]; lang: Lang })
   const x = (i: number) => PAD.left + (last ? i / last : 0) * (width - PAD.left - PAD.right);
   const y = (v: number) => PAD.top + (1 - (v - low) / (high - low)) * (H - PAD.top - PAD.bottom);
   const line = (values: number[]) => values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-  const number = (v: number, digits = 3) =>
-    v.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
-  const time = (i: number) =>
-    new Date(history[i].timestamp * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  const number = (v: number | undefined, digits = 3) =>
+    Number.isFinite(v)
+      ? (v as number).toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+      : "—";
+  const time = (i: number) => {
+    const ts = history[i]?.timestamp;
+    if (!Number.isFinite(ts)) return "—";
+    return new Date(ts * 1000).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  };
 
   const onMove = (event: PointerEvent<SVGSVGElement>) => {
     const left = event.currentTarget.getBoundingClientRect().left;

@@ -196,6 +196,7 @@
     "comp_training.loss": "Loss",
     "comp_training.lossSub": "Phase",
     "comp_training.progression": "Progression",
+    "comp_training.sample": "Echantillon",
     "comp_training.speed": "Vitesse",
     "comp_training.speedSub": "tokens par seconde",
     "comp_training.estimation": "Temps restant",
