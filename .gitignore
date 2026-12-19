@@ -29,3 +29,7 @@ pnpm-debug.log*
 # git settings folder
 .git/
 .github/
+
+# Cloudflare Worker secrets
+.dev.vars
+.wrangler/

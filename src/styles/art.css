@@ -94,6 +94,13 @@
   animation: art-ember 4.5s ease-in-out infinite;
 }
 
+.art-rise {
+  animation: art-rise 1200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(200ms + var(--i, 0) * 140ms);
+}
+
+
+
 @keyframes art-breathe {
   50% { transform: scale(1.06) rotate(3deg); }
 }
@@ -137,6 +144,9 @@
 @keyframes art-link {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+@keyframes art-rise {
+  from { opacity: 0; transform: translateY(60px); }
 }
 @keyframes art-ember {
   0%, 100% { opacity: 0.95; transform: scale(1); }

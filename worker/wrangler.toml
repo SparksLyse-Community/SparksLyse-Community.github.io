@@ -1,0 +1,11 @@
+name = "sparkslyse-api"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+HF_SPACE_URL = "https://electrolynx-sparkslyse-320m.hf.space"
+ALLOWED_ORIGINS = "https://sparkslyse.tech,https://sparkslyse-community.github.io,http://localhost:4321,http://127.0.0.1:4321"
+
+# Pour définir le token Hugging Face en production (jamais dans ce fichier) :
+#   cd worker && npx wrangler secret put HF_TOKEN
+# En local avec `wrangler dev`, copiez `.dev.vars.example` vers `.dev.vars`.

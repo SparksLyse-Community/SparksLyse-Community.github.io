@@ -70,7 +70,8 @@ const t = useTranslations(lang);
     data-github-unavailable={t("contributors.githubUnavailable")}
     data-retry={t("contributors.retry")}
     data-impossible={t("contributors.impossible")}
-    data-artist={t("contributors.role")}
+    data-artist={t("contributors.role.artist")}
+    data-server={t("contributors.role.server")}
   >
   </div>
 </Layout>
@@ -139,12 +140,23 @@ const t = useTranslations(lang);
         displayName: "Mianie Patooti",
         avatarUrl:
           "https://cdn.discordapp.com/avatars/1079422776068280473/5d0cc34ff3641588f3ca78bd832ff84b.webp?size=256",
-        profileUrl: null,
+        profileUrl: "https://discord.com/users/1079422776068280473",
         contributions: 0,
         repositories: 0,
         role: config.artist,
       },
+      {
+        login: "Axenooff",
+        displayName: "Axenooff",
+        avatarUrl:
+          "https://cdn.discordapp.com/avatars/1039239049908596816/3e98b144ecf5eb2da639d6e599b09232.webp?size=256",
+        profileUrl: "https://discord.com/users/1039239049908596816",
+        contributions: 0,
+        repositories: 0,
+        role: config.server,
+      },
     ];
+
 
     function readCache(): CachedContributors | null {
       try {

@@ -2,29 +2,224 @@
 import Layout from "../layouts/Layout.astro";
 import Arrow from "@/components/Arrow.astro";
 import Scene from "@/components/art/Scene.astro";
-import { listLanguages, useTranslations } from "@/i18n/ui";
+import { listLanguages, useTranslations, type Lang } from "@/i18n/ui";
 
+// La 404 est une page statique unique : les deux langues sont rendues,
+// et le script affiche celle de l'adresse demandée.
 const t = useTranslations("fr");
+const base = import.meta.env.BASE_URL;
+
+/** Pages connues, pour proposer « Vouliez-vous dire… ? ». */
+const pages = [
+  ["chat", "footer.chat"],
+  ["download", "footer.download"],
+  ["train", "comp_navbar.train"],
+  ["blog", "comp_navbar.blog"],
+  ["equipe", "comp_navbar.ourteam"],
+  ["contributors", "footer.contributors"],
+  ["partenaires", "index.partners"],
+  ["mentions-legales", "footer.legal"],
+  ["politique-confidentialite", "footer.confi"],
+  ["politique-cookies", "footer.cookies"],
+  ["cgu", "footer.cgu"],
+] as const;
+
+const popular = (lang: Lang) => {
+  const tr = useTranslations(lang);
+  return [
+    [tr("footer.download"), `${base}${lang}/download`],
+    [tr("comp_navbar.train"), `${base}${lang}/train`],
+    [tr("comp_navbar.blog"), `${base}${lang}/blog`],
+    [tr("index.faq"), `${base}${lang}/#faq`],
+  ];
+};
 ---
 
 <Layout title={`${t("notFound.title")} | SparksLyse`} description={t("notFound.text")}>
-  <main class="wrap flex flex-col items-center pb-20 text-center">
-    <Scene name="lost" class="mt-6 aspect-4/3 w-full max-w-2xl rounded-3xl" />
-    {listLanguages.map((lang) => {
-      const tr = useTranslations(lang);
-      return (
-        <div data-lang={lang} lang={lang} hidden={lang !== "fr"}>
-          <h1 class="t-title mt-10">{tr("notFound.title")}</h1>
-          <p class="t-lead mt-3">{tr("notFound.text")}</p>
-          <a href={`${import.meta.env.BASE_URL}${lang}/`} class="btn btn-primary mt-8">{tr("notFound.home")} <Arrow /></a>
-        </div>
-      );
-    })}
+  <main class="nf">
+    <div class="wrap nf-grid">
+      <div>
+        {listLanguages.map((lang) => {
+          const tr = useTranslations(lang);
+          const labels = Object.fromEntries(pages.map(([slug, key]) => [slug, tr(key)]));
+          return (
+            <div data-lang={lang} lang={lang} hidden={lang !== "fr"} data-pages={JSON.stringify(labels)} data-title={`${tr("notFound.title")} | SparksLyse`}>
+              <p class="nf-eyebrow"><span class="spark" aria-hidden="true"></span>{tr("notFound.eyebrow")}</p>
+              <h1 class="t-title mt-4">{tr("notFound.title")}</h1>
+              <p class="t-lead mt-5 max-w-lg">{tr("notFound.text")}</p>
+
+              <dl class="nf-path">
+                <dt>{tr("notFound.path")}</dt>
+                <dd><code data-path></code></dd>
+              </dl>
+
+              <p class="nf-suggest" data-suggest hidden>
+                {tr("notFound.suggest")} <a class="link" href="#"><span data-suggest-label></span> <Arrow /></a> ?
+              </p>
+
+              <div class="mt-8 flex flex-wrap gap-3">
+                <a href={`${base}${lang}/`} class="btn btn-primary">{tr("notFound.home")} <Arrow /></a>
+                <a href={`${base}${lang}/chat`} class="btn btn-secondary">{tr("notFound.chat")}</a>
+              </div>
+
+              <nav class="nf-popular" aria-label={tr("notFound.popular")}>
+                <p>{tr("notFound.popular")}</p>
+                <ul>
+                  {popular(lang).map(([label, href]) => (
+                    <li><a href={href} class="link">{label} <Arrow /></a></li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          );
+        })}
+      </div>
+
+      <Scene name="lost" class="nf-scene aspect-4/3 rounded-3xl" />
+    </div>
   </main>
 </Layout>
 
+<style>
+  .nf {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--header) + 2rem) 4rem;
+  }
+
+  .nf-grid {
+    display: grid;
+    align-items: center;
+    gap: 3rem;
+  }
+
+  .nf-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink-mute);
+    font-size: 0.9375rem;
+  }
+
+  .nf-eyebrow .spark {
+    color: var(--accent);
+  }
+
+  .nf-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin-top: 1.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .nf-path dt {
+    color: var(--ink-mute);
+  }
+
+  .nf-path code {
+    padding: 0.125rem 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--surface);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+
+  .nf-suggest {
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+  }
+
+  .nf-popular {
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .nf-popular p {
+    color: var(--ink-mute);
+    font-size: 0.875rem;
+  }
+
+  .nf-popular ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.75rem;
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .nf-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+    }
+  }
+</style>
+
 <script>
-  if (/^\/en(\/|$)/.test(location.pathname)) {
-    document.querySelectorAll<HTMLElement>("main [data-lang]").forEach((el) => (el.hidden = el.dataset.lang !== "en"));
+  const base = import.meta.env.BASE_URL;
+  const path = decodeURI(location.pathname);
+  const lang = /^\/en(\/|$)/.test(path.slice(base.length - 1)) ? "en" : "fr";
+
+  const block = document.querySelector<HTMLElement>(`main [data-lang="${lang}"]`);
+  document.querySelectorAll<HTMLElement>("main [data-lang]").forEach((el) => (el.hidden = el !== block));
+  if (lang === "en" && block) {
+    document.documentElement.lang = "en";
+    document.title = block.dataset.title ?? document.title;
+  }
+
+  if (block) {
+    block.querySelector("[data-path]")!.textContent = path;
+
+    // Propose la page connue la plus proche du premier segment de l'adresse (faute de frappe, langue oubliée…).
+    const pages: Record<string, string> = JSON.parse(block.dataset.pages ?? "{}");
+    const segments = path.slice(base.length).split("/").filter(Boolean);
+    const slug = (segments[0] === "fr" || segments[0] === "en" ? segments[1] : segments[0])?.toLowerCase() ?? "";
+
+    const distance = (a: string, b: string) => {
+      const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        let prev = row[0];
+        row[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const cur = row[j];
+          row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+          prev = cur;
+        }
+      }
+      return row[b.length];
+    };
+
+    // Noms qu'on tape naturellement, dans l'autre langue que le vrai chemin.
+    const aliases: Record<string, string> = {
+      telecharger: "download",
+      telechargement: "download",
+      entrainement: "train",
+      training: "train",
+      team: "equipe",
+      contributeurs: "contributors",
+      partners: "partenaires",
+      legal: "mentions-legales",
+      privacy: "politique-confidentialite",
+      confidentialite: "politique-confidentialite",
+      cookies: "politique-cookies",
+      terms: "cgu",
+    };
+    const candidates = [...Object.keys(pages).map((page) => [page, page]), ...Object.entries(aliases)];
+
+    if (slug) {
+      const [, best, score] = candidates
+        .map(([name, page]) => [name, page, distance(slug, name)] as const)
+        .sort((a, b) => a[2] - b[2])[0];
+      if (score <= Math.max(2, Math.floor(best.length / 3))) {
+        const suggest = block.querySelector<HTMLElement>("[data-suggest]")!;
+        suggest.querySelector("a")!.href = `${base}${lang}/${best}`;
+        suggest.querySelector("[data-suggest-label]")!.textContent = pages[best];
+        suggest.hidden = false;
+      }
+    }
   }
 </script>

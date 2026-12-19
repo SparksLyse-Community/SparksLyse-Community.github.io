@@ -12,14 +12,6 @@ const RAMP: Stop[] = [
   [1, "#fff9f0"],
 ];
 
-const DIM: Stop[] = [
-  [0, "#03202f"],
-  [0.35, "#05314a"],
-  [0.7, "#0b4665"],
-  [0.88, "#3d5a68"],
-  [1, "#c98a45"],
-];
-
 const hex = (value: string) =>
   [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
 
@@ -65,7 +57,7 @@ export function star(x: number, y: number, r: number, o: StarOptions = {}): stri
   return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${Math.round(r * 10) / 1000})${spin}"><g${className ? ` class="${className}"` : ""} fill="none" stroke-linecap="round">${layers}</g></g>`;
 }
 
-function halos(x: number, y: number, radii: number[], color: string, opacity: number): string {
+export function halos(x: number, y: number, radii: number[], color: string, opacity: number): string {
   return radii
     .map(
       (r, i) =>
@@ -252,13 +244,52 @@ export const scenes = {
       600,
     ),
 
-  lost: () =>
-    frame(
-      field("l-f", 800, 600, [[0, "#000d16"], [1, "#00283f"]]) +
-        dust(800, 600, 40, 57, "#8fcdfb", 0.5) +
-        star(400, 300, 190, { levels: 30, ramp: DIM }) +
-        `<g transform="translate(400 300)"><circle class="art-ember" r="15" fill="#ffb55c"/></g>`,
-    ),
+  lost: () => {
+    // « 404 » dessiné en constellation. Il manque une étoile dans le 0 :
+    // un cercle en pointillés marque sa place, et ses liens restent en pointillés.
+    const digits: { x: number; points: [number, number][]; links: [number, number][] }[] = [
+      { x: 95, points: [[100, 0], [0, 170], [100, 170], [150, 170], [100, 260]], links: [[0, 1], [1, 2], [2, 3], [0, 2], [2, 4]] },
+      { x: 325, points: [[75, 0], [145, 64], [145, 196], [75, 260], [5, 196], [5, 64]], links: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]] },
+      { x: 555, points: [[100, 0], [0, 170], [100, 170], [150, 170], [100, 260]], links: [[0, 1], [1, 2], [2, 3], [0, 2], [2, 4]] },
+    ];
+    const top = 170;
+    const missing = { digit: 1, point: 1 };
+    const at = (d: number, p: number) => [digits[d].x + digits[d].points[p][0], top + digits[d].points[p][1]] as const;
+
+    let links = "";
+    let ghostLinks = "";
+    let stars = "";
+    let n = 0;
+    digits.forEach((digit, d) => {
+      for (const [a, b] of digit.links) {
+        const [x1, y1] = at(d, a);
+        const [x2, y2] = at(d, b);
+        const path = `M${x1} ${y1}L${x2} ${y2}`;
+        if (d === missing.digit && (a === missing.point || b === missing.point)) ghostLinks += `<path d="${path}"/>`;
+        else links += `<path class="art-link" style="--i:${n++}" pathLength="1" d="${path}"/>`;
+      }
+      digit.points.forEach((_, p) => {
+        if (d === missing.digit && p === missing.point) return;
+        const [x, y] = at(d, p);
+        const big = (d + p) % 3 === 0;
+        stars += star(x, y, big ? 30 : 21, { levels: big ? 18 : 14, className: "art-breathe" }).replace(
+          'class="art-breathe"',
+          `class="art-breathe" style="--i:${(d * 3 + p) % 7}"`,
+        );
+      });
+    });
+
+    const [mx, my] = at(missing.digit, missing.point);
+    return frame(
+      field("l-f", 800, 600, NIGHT, "diagonal") +
+        dust(800, 600, 30, 57) +
+        glow("l-g", mx, my, 90, "#ffd69b", 0.12) +
+        `<g stroke="#5ab6fb" stroke-width="2" stroke-linecap="round" opacity=".55">${links}</g>` +
+        `<g stroke="#8fcdfb" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 9" opacity=".4">${ghostLinks}</g>` +
+        stars +
+        `<g transform="translate(${mx} ${my})"><circle class="art-hand" r="20" fill="none" stroke="#ffd69b" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity=".7"/><circle class="art-dust" r="4" fill="#ffd69b" opacity=".5"/></g>`,
+    );
+  },
 } satisfies Record<string, () => Scene>;
 
 export type SceneName = keyof typeof scenes;

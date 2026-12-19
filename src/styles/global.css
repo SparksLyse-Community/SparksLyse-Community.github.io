@@ -330,10 +330,22 @@
   view-transition-name: site-header;
 }
 
-::view-transition-old(root),
+/* Page-to-page transition: the old page lifts away, the new one rises in.
+   The header has its own name, so it stays put. */
+::view-transition-old(root) {
+  animation: page-out 200ms var(--ease) both;
+}
+
 ::view-transition-new(root) {
-  animation-duration: 240ms;
-  animation-timing-function: var(--ease);
+  animation: page-in 420ms var(--ease) 80ms both;
+}
+
+@keyframes page-out {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(24px); }
 }
 
 .theme-swap::view-transition-old(root),

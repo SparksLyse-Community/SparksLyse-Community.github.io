@@ -1,0 +1,2 @@
+# Copier vers `.dev.vars` pour tester le Worker en local avec `wrangler dev`
+HF_TOKEN=

@@ -1,0 +1,462 @@
+---
+// The two SparksLyse apps, drawn from their real interfaces, for the /download hero.
+// Built in HTML so each window reflows with its own width (container queries), like the
+// apps do: the chat drops its sidebar when narrow (as chat-test does below md), and the
+// training welcome screen drops its star pane.
+// Training: app/src/screens/welcome.ts and app/src/style.css of sparkslyse-training-application.
+// Chat: src/components of chat-test (light zinc, Inter, spark-600 send button), in a
+// conversation taken from its own suggestions.
+// The text is in French in both languages: the training app only exists in French.
+import { halos, star } from "./art/scenes";
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+
+const mark = (levels = 14) => `<svg viewBox="-104 -104 208 208" aria-hidden="true">${star(0, 0, 100, { levels })}</svg>`;
+// The hero cuts the bottom of the window, so the star rises at about 3/4 of the pane.
+const horizon = `<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="aw-h" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#001a2b"/><stop offset="0.55" stop-color="#00324f"/><stop offset="0.82" stop-color="#005079"/><stop offset="1" stop-color="#8a6a4a"/></linearGradient></defs>
+  <rect width="400" height="520" fill="url(#aw-h)"/>
+  ${halos(200, 390, [230, 175, 130], "#5ab6fb", 0.08)}
+  ${star(200, 390, 130, { levels: 40 })}
+</svg>`;
+const controls = `<svg class="controls" viewBox="0 0 72 12" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M1 6h9"/><rect x="31.5" y="1.5" width="9" height="9" rx="1.5"/><path d="M62 1.5l9 9m0-9-9 9"/></g></svg>`;
+---
+
+<div class="art app-windows" role="img" aria-label={label}>
+  <div class="art-rise win win-chat" style="--i:1">
+    <div class="titlebar" set:html={controls} />
+    <div class="chat">
+      <div class="chat-side">
+        <p class="chat-brand"><span class="mark" set:html={mark(12)} />SparksLyse</p>
+        <p class="chat-new">Nouvelle conversation</p>
+        <p class="chat-convo is-active">La photosynthèse</p>
+        <p class="chat-convo">Idées de dîner rapide</p>
+        <p class="chat-convo">Poème sur l’automne</p>
+      </div>
+      <div class="chat-main">
+        <p class="chat-head">
+          <svg class="menu" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+          SparksLyse-336M
+          <svg class="chevron" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </p>
+        <div class="chat-log">
+          <p class="bubble">Explique-moi la photosynthèse</p>
+          <p class="reply"><span class="mark" set:html={mark(12)} /><span>Les plantes captent la lumière du soleil. Elles s’en servent pour changer l’eau et le CO₂ en sucre, et rejettent de l’oxygène.</span></p>
+          <p class="bubble">Et la nuit ?</p>
+          <p class="reply"><span class="mark" set:html={mark(12)} /><span>La nuit, sans lumière, la photosynthèse s’arrête. La plante continue de respirer : elle consomme de l’oxygène.</span></p>
+        </div>
+        <p class="composer">
+          <span>Écrivez à SparksLyse…</span>
+          <span class="send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="art-rise win win-training">
+    <div class="titlebar" set:html={controls} />
+    <div class="training">
+      <div class="training-text">
+        <p class="training-brand"><span class="mark" set:html={mark()} />SparksLyse Training</p>
+        <p class="training-title">Prête ta carte graphique à SparksLyse</p>
+        <ul class="checks">
+          {["Carte graphique", "Espace disque"].map((check) => (
+            <li>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M5.2 8.1l1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              {check}
+            </li>
+          ))}
+        </ul>
+        <p class="join">Rejoindre l’entraînement</p>
+      </div>
+      <div class="training-pane" set:html={horizon} />
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Stage: the windows overflow its bottom edge, which is the bottom of the hero. */
+  .app-windows {
+    display: grid;
+    --stage: 27rem;
+    /* How far the windows run past the bottom of the hero, out of sight. */
+    --overhang: 3rem;
+    width: min(100%, 150rem);
+    height: var(--stage);
+    margin-inline: auto;
+    padding-inline: 1rem;
+    clip-path: inset(-6rem -6rem 0 -6rem);
+  }
+
+  .win {
+    grid-area: 1 / 1;
+    width: 88%;
+    height: calc(var(--stage) + var(--overhang));
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: 14px;
+    box-shadow: 0 24px 60px -24px rgb(10 42 64 / 0.4);
+  }
+
+  .win-chat {
+    justify-self: end;
+  }
+
+  .win-training {
+    z-index: 1;
+    justify-self: start;
+    margin-top: 10.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .app-windows {
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(2rem, 3vw, 3.5rem);
+      --stage: clamp(27rem, 22rem + 8vw, 34rem);
+      padding-inline: clamp(2.5rem, 4vw, 6rem);
+    }
+
+    .win {
+      width: auto;
+      justify-self: stretch;
+    }
+
+    .win-chat {
+      grid-column: 2;
+    }
+
+    .win-training {
+      grid-column: 1;
+      margin-top: 4rem;
+    }
+  }
+
+  .titlebar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    height: 32px;
+    padding-inline: 14px;
+  }
+
+  /* Injected with set:html, so out of reach of scoped selectors. */
+  .titlebar :global(.controls) {
+    width: 64px;
+    height: 11px;
+  }
+
+  .mark {
+    display: inline-block;
+    flex: none;
+    width: 18px;
+    height: 18px;
+  }
+
+  .mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Training, as in the app: dark ink ramp, Host Grotesk */
+  .win-training {
+    border: 1px solid rgb(238 240 245 / 0.1);
+    background: #0b0d14;
+    color: #eef0f5;
+    font-family: var(--font-sans);
+  }
+
+  .win-training .titlebar {
+    background: rgb(7 8 13 / 0.72);
+    color: #7a8296;
+  }
+
+  .training {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100% - 32px);
+  }
+
+  .training-text {
+    padding: 24px 22px 24px 28px;
+  }
+
+  .training-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .training-title {
+    max-width: 10em;
+    margin-top: 28px;
+    font-size: 26px;
+    line-height: 1.18;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+    font-size: 14px;
+  }
+
+  .checks li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .checks svg {
+    width: 16px;
+    height: 16px;
+    color: #4cc38a;
+  }
+
+  .join {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    margin-top: 24px;
+    padding-inline: 18px;
+    border-radius: 8px;
+    background: #eef0f5;
+    color: #07080d;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .training-pane {
+    display: none;
+  }
+
+  .training-pane :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @container (min-width: 26rem) {
+    .training {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+
+    .training-pane {
+      display: block;
+    }
+  }
+
+  /* Wide window: the app's own welcome sizes (44px title, 48/64px padding). */
+  @container (min-width: 52rem) {
+    .training-text {
+      padding: 40px 48px;
+    }
+
+    .training-brand {
+      font-size: 15px;
+    }
+
+    .training-title {
+      margin-top: 40px;
+      font-size: clamp(30px, 3.6cqi, 44px);
+      line-height: 1.1;
+    }
+
+    .checks {
+      margin-top: 32px;
+      font-size: 15px;
+    }
+
+    .join {
+      height: 44px;
+      margin-top: 32px;
+      padding-inline: 20px;
+      font-size: 15px;
+    }
+  }
+
+  /* Chat, as in chat-test: light zinc, Inter */
+  .win-chat {
+    border: 1px solid rgb(0 26 43 / 0.12);
+    background: #ffffff;
+    color: #18181b;
+    font-family: Inter, system-ui, sans-serif;
+  }
+
+  .win-chat .titlebar {
+    border-bottom: 1px solid #e4e4e7;
+    background: #f4f4f5;
+    color: #71717a;
+  }
+
+  .chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(100% - 32px);
+  }
+
+  .chat-side {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 10px;
+    border-right: 1px solid #e4e4e7;
+    background: #fafafa;
+    font-size: 12px;
+  }
+
+  .chat-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .chat-new {
+    margin-bottom: 12px;
+    padding: 6px 10px;
+    border: 1px solid #d4d4d8;
+    border-radius: 8px;
+    background: #ffffff;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .chat-convo {
+    padding: 6px 10px;
+    border-radius: 8px;
+    color: #52525b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chat-convo.is-active {
+    background: #e4e4e7;
+    color: #18181b;
+  }
+
+  .chat-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .chat-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 16px;
+    border-bottom: 1px solid #e4e4e7;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .chat-head svg {
+    color: #71717a;
+  }
+
+  .menu {
+    width: 16px;
+    height: 16px;
+  }
+
+  .chevron {
+    width: 10px;
+    height: 6px;
+  }
+
+  .chat-log,
+  .composer {
+    width: calc(100% - 32px);
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .chat-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-block: 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .bubble {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: #f4f4f5;
+  }
+
+  .reply {
+    display: flex;
+    gap: 10px;
+    max-width: 92%;
+    color: #27272a;
+  }
+
+  .reply .mark {
+    margin-top: 1px;
+  }
+
+  /* At the bottom of the visible window: the hero cuts the last --overhang of it. */
+  .composer {
+    flex: none;
+    margin-bottom: calc(var(--overhang) + 16px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid #d4d4d8;
+    border-radius: 14px;
+    color: #a1a1aa;
+    font-size: 12.5px;
+  }
+
+  .send {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #0d5f8e;
+    color: #ffffff;
+  }
+
+  .send svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  @container (min-width: 30rem) {
+    .chat {
+      grid-template-columns: 172px minmax(0, 1fr);
+    }
+
+    .chat-side {
+      display: flex;
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+</style>

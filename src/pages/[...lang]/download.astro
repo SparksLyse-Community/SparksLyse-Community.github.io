@@ -1,0 +1,180 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Arrow from "@/components/Arrow.astro";
+import SplitTitle from "@/components/SplitTitle.astro";
+import AppWindows from "@/components/AppWindows.astro";
+import { getDownloads, platformNames, type AppDownloads } from "@/data/downloads";
+import { languages, defaultLang, getLocalizedPath, useTranslations, type Lang } from "../../i18n/ui";
+
+export function getStaticPaths() {
+  return [{ params: { lang: "fr" } }, { params: { lang: "en" } }];
+}
+
+const { lang: langParam } = Astro.params;
+const lang = (langParam && langParam in languages ? langParam : defaultLang) as Lang;
+const t = useTranslations(lang);
+const to = (path: string) => `${import.meta.env.BASE_URL}${getLocalizedPath(path, lang)}`;
+
+const DISCORD = "https://discord.gg/6EFNjMaxEF";
+const downloads = await getDownloads();
+
+const apps: {
+  id: string;
+  name: string;
+  text: string;
+  link: { href: string; label: string };
+  downloads: AppDownloads;
+}[] = [
+  {
+    id: "chat",
+    name: "SparksLyse Chat",
+    text: t("download.chatText"),
+    link: { href: to("chat"), label: t("download.chatWeb") },
+    downloads: downloads.chat,
+  },
+  {
+    id: "training",
+    name: "SparksLyse Training",
+    text: t("download.trainingText"),
+    link: { href: to("train"), label: t("download.trainingFollow") },
+    downloads: downloads.training,
+  },
+];
+---
+
+<Layout title={t("download.title")} description={t("download.desc")}>
+  <main>
+    <header class="dl-hero">
+      <div class="wrap relative z-10 flex flex-col items-center text-center">
+        <SplitTitle as="h1" text={t("download.mainTitle1")} muted={t("download.mainTitle2")} class="t-display max-w-4xl" />
+        <p class="t-lead mt-5 max-w-xl" data-reveal style="--d:5">{t("download.mainDesc")}</p>
+        <div class="mt-8 flex flex-wrap justify-center gap-3" data-reveal style="--d:7">
+          {apps.map((app, i) => (
+            <a href={`#${app.id}`} class:list={["btn", i === 0 ? "btn-primary" : "btn-secondary"]}>{app.name} <Arrow /></a>
+          ))}
+        </div>
+      </div>
+
+      <div class="dl-windows">
+        <AppWindows label={t("download.sceneLabel")} />
+      </div>
+    </header>
+
+    <section class="wrap pt-12 pb-12 md:pt-16" aria-labelledby="alpha-title">
+      <div class="flex gap-4 rounded-3xl bg-surface p-6 md:gap-5 md:p-8" role="note" data-reveal>
+        <span class="spark mt-1.5 size-5! text-accent" aria-hidden="true"></span>
+        <div>
+          <h2 id="alpha-title" class="t-heading">{t("download.alphaTitle")}</h2>
+          <p class="mt-2 max-w-2xl text-ink-soft">{t("download.alphaText")}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap pb-12 md:pb-16">
+      {apps.map((app) => (
+        <article id={app.id} class="grid gap-8 border-t border-line py-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16" aria-labelledby={`${app.id}-title`}>
+          <div data-reveal>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 id={`${app.id}-title`} class="t-title text-[2rem]!">{app.name}</h2>
+              <span class="rounded-full bg-surface px-3 py-0.5 text-sm text-ink-soft">{t("download.alphaBadge")}{app.downloads.version && ` ${app.downloads.version}`}</span>
+            </div>
+            <p class="mt-4 max-w-md text-ink-soft">{app.text}</p>
+            <div class="mt-5 flex flex-wrap gap-x-6">
+              <a href={app.link.href} class="link">{app.link.label} <Arrow /></a>
+              {app.downloads.releases && (
+                <a href={app.downloads.releases} target="_blank" rel="noreferrer" class="link">{t("download.allVersions")} <Arrow out /></a>
+              )}
+            </div>
+          </div>
+
+          <ul class="divide-y divide-line self-start lg:-mt-5" aria-label={t("download.platforms", { app: app.name })} data-reveal style="--d:2">
+            {app.downloads.builds.map((build) => {
+              const files = build.files.filter((file) => file.url);
+              return (
+                <li class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5" data-platform={build.platform}>
+                  <div>
+                    <p class="text-lg font-medium">
+                      {platformNames[build.platform]}
+                      <span class="ml-2 text-sm font-normal text-accent" data-yours hidden>{t("download.yourSystem")}</span>
+                    </p>
+                    {build.note && <p class="mt-0.5 text-sm text-ink-mute">{t(build.note)}</p>}
+                  </div>
+                  {files.length ? (
+                    <div class="flex flex-wrap gap-2">
+                      {files.map((file, i) => (
+                        <a
+                          href={file.url}
+                          class:list={["btn", i === 0 ? "btn-primary" : "btn-secondary"]}
+                          aria-label={t("download.fileLabel", { app: app.name, platform: platformNames[build.platform], format: file.label })}
+                          download
+                        >
+                          <svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" />
+                          </svg>
+                          {file.label}
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
+                    <p class="text-[15px] text-ink-mute">{t("download.soon")}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </article>
+      ))}
+    </section>
+
+    <section class="wrap pb-20 md:pb-30">
+      <div class="flex flex-col gap-8 rounded-3xl bg-surface p-6 md:p-12 lg:flex-row lg:items-end lg:justify-between" data-reveal>
+        <div>
+          <SplitTitle text={t("download.feedbackTitle")} class="t-title max-w-2xl" />
+          <p class="t-lead mt-4 max-w-xl">{t("download.feedbackText")}</p>
+        </div>
+        <a href={DISCORD} target="_blank" rel="noreferrer" class="btn btn-primary shrink-0 self-start lg:self-end">{t("download.feedbackAction")} <Arrow out /></a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  /* Same sky and shape as the home page hero; the two app windows rise from its bottom edge. */
+  .dl-hero {
+    position: relative;
+    margin: calc(var(--header) * -1) 0.5rem 0;
+    padding-top: calc(var(--header) + clamp(2.5rem, 9svh, 6rem));
+    overflow: hidden;
+    border-radius: 0 0 1.75rem 1.75rem;
+    background: var(--hero-sky);
+  }
+
+  .dl-windows {
+    margin-top: clamp(2.5rem, 7svh, 4.5rem);
+  }
+
+  @media (min-width: 48rem) {
+    .dl-hero {
+      margin-inline: 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  // Point out the visitor's operating system in each platform list.
+  const ua = navigator.userAgent;
+  const platform = (navigator as Navigator & { userAgentData?: { platform: string } }).userAgentData?.platform ?? ua;
+  const os = /android|iphone|ipad/i.test(ua)
+    ? null
+    : /win/i.test(platform)
+      ? "windows"
+      : /mac/i.test(platform)
+        ? "macos"
+        : /linux|x11/i.test(platform)
+          ? "linux"
+          : null;
+
+  if (os) {
+    document.querySelectorAll<HTMLElement>(`[data-platform="${os}"] [data-yours]`).forEach((el) => (el.hidden = false));
+  }
+</script>
