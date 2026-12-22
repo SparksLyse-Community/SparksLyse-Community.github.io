@@ -1,5 +1,5 @@
 /** API SparksLyse (compatible OpenAI) : historique complet et appels d'outils. */
-export const SPARKSLYSE_API_URL = "https://marvideo.fr/lyseai-api/chat.php";
+export const SPARKSLYSE_API_URL = "https://api.sparkslyse.tech/v1/chat/completions";
 
 const configuredGradioUrl = (import.meta.env.PUBLIC_CHAT_API_URL ?? "").trim();
 
