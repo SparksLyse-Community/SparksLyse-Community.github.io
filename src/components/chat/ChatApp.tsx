@@ -52,7 +52,6 @@ function ContextGauge({ used, budget, dropped }: { used: number; budget: number;
 function useHour() {
   const [hour, setHour] = useState(() => new Date().getHours());
   useEffect(() => {
-    // Met à jour la salutation si la page reste ouverte au changement d'heure.
     const id = setInterval(() => setHour(new Date().getHours()), 60_000);
     return () => clearInterval(id);
   }, []);

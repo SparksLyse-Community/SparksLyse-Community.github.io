@@ -54,6 +54,21 @@ export type ModelInfo = {
 
 export const MODELS: ModelInfo[] = [
   {
+    id: "sparkslyse-320m-instruct",
+    name: "SparksLyse-320M",
+    provider: "sparkslyse-api",
+    params: "320M",
+    contextTokens: 8192,
+    vocab: "49 280",
+    tools: true,
+    description: {
+      fr: "",
+      en: "",
+    },
+    url: "https://huggingface.co/SparksLyse-Community/SparksLyse-320M-Instruct",
+    available: true,
+  },
+  {
     id: "sparkslyse-336m-instruct",
     name: "SparksLyse-336M",
     provider: "gradio",
